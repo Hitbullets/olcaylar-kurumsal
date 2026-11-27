@@ -21,4 +21,3 @@ Telefon, adres, çalışma saatleri ve altı hizmet başlığı proje kaynaklar�
 ## Yönetici paneli
 
 Sitede yetkili yönetici paneli bağlantısı tasarım kapsamındadır. Güvenli oturum açma, içerik kaydı ve görsel yükleme için Supabase projesi ile yetkili yönetici hesabı gerekir. Bu klasörde Supabase proje URL'si veya anahtarı bulunmadığından canlı panel bağlantısı tamamlanmış sayılmaz.
-

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#090a0b" />
+    <title>Yönetim Paneli Taslağı | Olcaylar</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="admin-page">
+    <a class="skip-link" href="#admin-main">İçeriğe geç</a>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <a class="admin-brand" href="../index.html" aria-label="Olcaylar site önizlemesi"><span>OLCAYLAR</span><i></i><small>YÖNETİM PANELİ</small></a>
+        <div class="sidebar-label">PANEL</div>
+        <nav class="admin-nav" aria-label="Yönetim bölümleri">
+          <button class="side-link is-active" type="button" data-view="overview" aria-current="page"><span>◫</span>Genel bakış</button>
+          <button class="side-link" type="button" data-view="services"><span>▤</span>Hizmetler ve fiyatlar</button>
+          <button class="side-link" type="button" data-view="content"><span>▧</span>Site içerikleri</button>
+          <button class="side-link" type="button" data-view="media"><span>▣</span>Görseller</button>
+          <button class="side-link" type="button" data-view="access"><span>♙</span>Yetkili erişimi</button>
+        </nav>
+        <div class="sidebar-bottom"><a href="../index.html" target="_blank" rel="noopener">Siteyi görüntüle <span aria-hidden="true">↗</span></a><a href="index.html">Oturumu kapat <span aria-hidden="true">↗</span></a></div>
+      </aside>
+
+      <main class="admin-main" id="admin-main">
+        <header class="admin-topbar"><div class="crumb"><span>OLCAYLAR</span><b>/</b><span>Yönetim</span></div><div class="topbar-right"><span class="preview-pill"><i></i>Önizleme modu</span><div class="account-chip"><span class="account-avatar">O</span><span><strong>Yetkili kullanıcı</strong><small>Yönetici</small></span><span class="account-chevron" aria-hidden="true">⌄</span></div></div></header>
+        <div class="preview-notice" role="note"><span class="notice-icon">i</span><p><strong>Konsept önizlemesi.</strong> Buradaki örnek değişiklikler bu tarayıcıda tutulur; gerçek kullanıcı doğrulaması, sunucu kaydı ve canlı site bağlantısı henüz kurulmadı.</p><button class="notice-close" type="button" aria-label="Bilgi notunu kapat">×</button></div>
+        <div class="admin-content">
+          <section class="admin-view is-active" id="view-overview" data-view-panel="overview">
+            <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / GENEL BAKIŞ</p><h1>İçerik yönetimi</h1><p>Web sitesinin temel içerik ve görsel alanlarını buradan yönetin.</p></div><a class="admin-button secondary-button" href="../index.html" target="_blank" rel="noopener">Site önizlemesi <span aria-hidden="true">↗</span></a></div>
+            <div class="summary-grid">
+              <article class="summary-card"><span class="summary-icon">▤</span><div><span class="summary-label">HİZMET BAŞLIĞI</span><strong id="service-count">6</strong><small>Yönetilebilir hizmet</small></div></article>
+              <article class="summary-card"><span class="summary-icon">₺</span><div><span class="summary-label">FİYAT ALANI</span><strong id="price-count">0 / 6</strong><small>Fiyatı tanımlanan hizmet</small></div></article>
+              <article class="summary-card"><span class="summary-icon">▣</span><div><span class="summary-label">ATÖLYE GÖRSELİ</span><strong>6</strong><small>Site galerisi</small></div></article>
+            </div>
+            <div class="overview-grid">
+              <section class="admin-card overview-services"><div class="card-heading"><div><p class="micro-label">HIZLI ERİŞİM</p><h2>Hizmetler ve fiyatlar</h2></div><button class="inline-link" type="button" data-go-view="services">Tümünü düzenle <span>→</span></button></div><div class="mini-service-list" id="mini-service-list"></div></section>
+              <section class="admin-card setup-card"><p class="micro-label">PANEL DURUMU</p><h2>Yayına hazırlık</h2><ul><li><span class="setup-check">✓</span>Hizmet başlıkları tanımlı</li><li><span class="setup-dot">•</span>Fiyat bilgileri işletme tarafından girilecek</li><li><span class="setup-dot">•</span>Yetkili hesaplar kurulumda tanımlanacak</li></ul><button class="text-button" type="button" data-go-view="access">Erişim ayarlarını görüntüle <span>→</span></button></section>
+            </div>
+            <section class="admin-card recent-card"><div class="card-heading"><div><p class="micro-label">DÜZENLENEBİLİR ALANLAR</p><h2>Site içeriği</h2></div><button class="inline-link" type="button" data-go-view="content">İçerikleri aç <span>→</span></button></div><div class="editable-grid"><div><span>ANA SAYFA</span><strong>Başlık ve açıklama</strong><small>Metin</small></div><div><span>İLETİŞİM</span><strong>Telefon, adres ve saat</strong><small>İşletme bilgisi</small></div><div><span>ATÖLYE</span><strong>Fotoğraf galerisi</strong><small>Görseller</small></div></div></section>
+          </section>
+
+          <section class="admin-view" id="view-services" data-view-panel="services" hidden>
+            <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / HİZMETLER</p><h1>Hizmetler ve fiyatlar</h1><p>Site üzerindeki hizmet adını, isteğe bağlı fiyat bilgisini ve görünürlüğü yönetin.</p></div><span class="info-tag">Fiyatlar işletme tarafından girilir</span></div>
+            <section class="admin-card table-card"><div class="table-toolbar"><div><strong>Hizmet listesi</strong><span>Site üzerinde görüntülenecek hizmetler</span></div><label class="table-search"><span aria-hidden="true">⌕</span><input id="service-search" type="search" placeholder="Hizmet ara" aria-label="Hizmetlerde ara" /></label></div><div class="table-scroll"><table><thead><tr><th>HİZMET</th><th>SİTEDE GÖRÜNEN FİYAT</th><th>GÖRÜNÜRLÜK</th><th></th></tr></thead><tbody id="service-rows"></tbody></table></div><p class="table-footnote">Fiyat boş bırakılırsa sitede ziyaretçi fiyat bilgisi için iletişime yönlendirilir.</p></section>
+            <section class="safe-edit-note"><span>i</span><p><strong>Güvenli içerik alanları</strong>Bu panelde sayfanın iskeleti ve navigasyonu sabit tutulur. Yalnızca tanımlı hizmet alanları düzenlenebilir.</p></section>
+          </section>
+
+          <section class="admin-view" id="view-content" data-view-panel="content" hidden>
+            <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / SAYFA METİNLERİ</p><h1>Site içerikleri</h1><p>Önceden tanımlanmış içerik alanlarını güncelleyin.</p></div></div>
+            <form class="admin-card content-form" id="content-form"><div class="card-heading"><div><p class="micro-label">ANA SAYFA</p><h2>Başlık ve açıklama</h2></div><span class="field-count">01 / 03</span></div><div class="field-grid"><label class="field-wide">Ana başlık<input name="heroTitle" maxlength="80" value="Kaporta ve oto boya." /></label><label class="field-wide">Kısa açıklama<textarea name="heroSummary" rows="3" maxlength="220">Araç onarım hizmetleri için Olcaylar'a telefonla ulaşın veya WhatsApp'tan yazın.</textarea><small>En fazla 220 karakter</small></label></div><div class="card-heading form-section-heading"><div><p class="micro-label">İŞLETME BİLGİLERİ</p><h2>İletişim ve konum</h2></div><span class="field-count">02 / 03</span></div><div class="field-grid"><label>Telefon<input name="phone" inputmode="tel" maxlength="24" value="0507 193 19 30" /></label><label>Adres<textarea name="address" rows="2" maxlength="180">Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir</textarea></label><label class="field-wide">Çalışma saatleri<input name="hours" maxlength="100" value="Pazartesi – Cumartesi, 08.00 – 18.00" /></label></div><div class="form-footer"><span>Değişiklikler taslak önizlemesine kaydedilir.</span><button class="admin-button primary-button" type="submit">İçerikleri kaydet <span aria-hidden="true">✓</span></button></div></form>
+          </section>
+
+          <section class="admin-view" id="view-media" data-view-panel="media" hidden>
+            <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / MEDYA</p><h1>Görsel galerisi</h1><p>Atölye fotoğraflarını seçin ve site önizlemesinde görüntüleyin.</p></div><span class="info-tag">JPG, PNG veya WebP</span></div>
+            <section class="admin-card media-card"><div class="card-heading"><div><p class="micro-label">ATÖLYE FOTOĞRAFLARI</p><h2>Görsel içerik</h2></div><span class="field-count">6 GÖRSEL</span></div><div class="media-grid" id="media-grid"></div><p class="media-footnote">Bu konsept önizlemesinde seçilen görseller yalnızca bu tarayıcıda saklanır. Canlı kullanımda güvenli görsel yükleme alanına bağlanır.</p></section>
+          </section>
+
+          <section class="admin-view" id="view-access" data-view-panel="access" hidden>
+            <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / ERİŞİM</p><h1>Yetkili erişimi</h1><p>Site yönetimi için kullanıcı erişimi ve yetki seviyesi.</p></div></div>
+            <section class="admin-card access-card"><div class="card-heading"><div><p class="micro-label">KİMLİK DOĞRULAMA</p><h2>Yetkili hesaplar</h2></div><span class="preview-pill"><i></i>Taslak</span></div><div class="access-row"><span class="account-avatar">O</span><div><strong>İşletme yöneticisi</strong><small>Tüm tanımlı içerik alanlarını düzenleyebilir</small></div><span class="role-badge">Yönetici</span></div><div class="auth-plan"><span>01</span><div><strong>Yetkili hesap tanımı</strong><p>İşletme tarafından onaylanan e-posta adresleri giriş için tanımlanır.</p></div><span class="plan-status">Kurulum aşamasında</span></div><div class="auth-plan"><span>02</span><div><strong>Güvenli oturum</strong><p>Parola doğrulaması, oturum süresi ve hesap kurtarma canlı kurulumda etkinleştirilir.</p></div><span class="plan-status">Kurulum aşamasında</span></div><div class="auth-plan"><span>03</span><div><strong>İçerik değişikliği kaydı</strong><p>Canlı panelde değişiklik yapan yetkili ve güncelleme zamanı kaydedilebilir.</p></div><span class="plan-status">Kapsam kararı</span></div></section>
+            <button class="danger-quiet" type="button" id="reset-demo">Bu tarayıcıdaki demo değişikliklerini sıfırla</button>
+          </section>
+          <footer class="admin-footer"><span>OLCAYLAR YÖNETİM PANELİ · KONSEPT</span><a href="index.html">Giriş ekranı</a></footer>
+        </div>
+      </main>
+    </div>
+    <dialog class="edit-dialog" id="service-dialog" aria-labelledby="dialog-title"><form id="service-form" method="dialog"><div class="dialog-heading"><div><p class="micro-label">HİZMET DÜZENLE</p><h2 id="dialog-title">Hizmet</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Pencereyi kapat">×</button></div><input type="hidden" name="id" /><label>Hizmet adı<input name="name" maxlength="90" required /></label><label>Fiyat (TL)<input name="price" type="number" min="0" step="50" inputmode="decimal" placeholder="Fiyat gösterilmeyecek" /><small>Boş bırakılırsa sitede fiyat sorulması için iletişim bağlantısı gösterilir.</small></label><label class="toggle-field"><input name="visible" type="checkbox" /><span><strong>Sitede göster</strong><small>Kapalıysa hizmet listesinde görünmez.</small></span></label><div class="dialog-actions"><button class="admin-button secondary-button" type="button" id="cancel-dialog">Vazgeç</button><button class="admin-button primary-button" type="submit">Taslağı kaydet <span aria-hidden="true">✓</span></button></div></form></dialog>
+    <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+    <script src="admin.js" defer></script>
+  </body>
+</html>

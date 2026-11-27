@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#090a0b" />
+    <title>Yönetici Girişi | Olcaylar</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <section class="auth-story"><a class="admin-brand" href="../index.html"><span>OLCAYLAR</span><i></i><small>KAPORTA VE BOYA SERVİSİ<br />ESKİŞEHİR</small></a><div class="auth-story-copy"><p class="eyebrow">OLCAYLAR / YÖNETİM</p><h1>Site yönetimi,<br /><em>tek ekranda.</em></h1><p>Hizmet başlıklarını, fiyatları, site metinlerini ve görselleri yönetmek için yetkili hesabınızla giriş yapın.</p></div><span class="auth-story-foot">ESKİŞEHİR · EMEK MAHALLESİ</span></section>
+      <section class="auth-card-wrap" aria-labelledby="login-title">
+        <div class="auth-card"><p class="micro-label">YÖNETİCİ GİRİŞİ</p><h2 id="login-title">Hoş geldiniz.</h2><p class="auth-card-intro">Olcaylar web sitesi yönetim alanına giriş yapın.</p>
+          <form id="login-form" novalidate>
+            <label for="email">E-posta adresi</label><input id="email" name="email" type="email" autocomplete="username" placeholder="Yetkili e-posta adresi" required />
+            <label for="password">Şifre</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Şifreniz" required />
+            <button class="admin-button primary-button" type="submit">Giriş yap <span aria-hidden="true">↗</span></button>
+            <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+          </form>
+          <div class="auth-help"><span>Şifre erişimi için işletme yöneticisiyle iletişime geçin.</span><span>Hesap erişimi işletme yetkilisi tarafından tanımlanır.</span></div>
+          <div class="demo-callout"><span class="demo-badge">KONSEPT ÖNİZLEMESİ</span><p>Bu taslakta gerçek kullanıcı doğrulaması bağlı değil. Panel ekranını incelemek için demo görünümünü açın.</p><a href="panel.html">Yönetim paneli taslağını görüntüle <span aria-hidden="true">→</span></a></div>
+        </div>
+        <a class="back-to-site" href="../index.html">← Site önizlemesine dön</a>
+      </section>
+    </main>
+    <script src="admin.js" defer></script>
+  </body>
+</html>
