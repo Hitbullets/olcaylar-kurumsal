@@ -1,47 +1,35 @@
-(() => {
+(async () => {
   const storageKey = "olcaylar-admin-concept-v1";
+  const backend = window.OlcaylarBackend;
+  const liveMode = Boolean(backend?.configured());
+  const isPanel = document.body.classList.contains("admin-page");
+  if (liveMode && isPanel) document.documentElement.style.visibility = "hidden";
+
   const baseServices = [
-    { id: "oto-boya", name: "Oto boya", price: "", visible: true },
-    { id: "kaporta", name: "Kaporta onarımı", price: "", visible: true },
-    { id: "plastik-aksam", name: "Plastik tampon ve araç aksamı onarımı", price: "", visible: true },
-    { id: "pasta-cila", name: "Pasta ve cila uygulaması", price: "", visible: true },
-    { id: "sigorta-kasko", name: "Sigorta ve kasko işlemleri ile hasar onarımı", price: "", visible: true },
-    { id: "boyasiz-gocuk", name: "Boyasız göçük düzeltme", price: "", visible: true }
+    { id: "oto-boya", name: "Oto Boya", description: "Oto boya hizmeti hakkında bilgi almak için Olcaylar ile iletişime geçin.", price: "", visible: true },
+    { id: "kaporta-onarimi", name: "Kaporta Onarımı", description: "Kaporta onarımı hakkında bilgi almak için Olcaylar ile iletişime geçin.", price: "", visible: true },
+    { id: "plastik-tampon", name: "Plastik Tampon ve Araç Aksamı Onarımı", description: "Plastik tampon ve araç aksamı onarımı hakkında bilgi için iletişime geçin.", price: "", visible: true },
+    { id: "pasta-cila", name: "Pasta ve Cila Uygulaması", description: "Pasta ve cila uygulaması hakkında bilgi almak için Olcaylar ile iletişime geçin.", price: "", visible: true },
+    { id: "sigorta-kasko", name: "Sigorta ve Kasko İşlemleri ile Hasar Onarımı", description: "Sigorta ve kasko işlemleri ile hasar onarımı hakkında bilgi için iletişime geçin.", price: "", visible: true },
+    { id: "boyasiz-gocuk", name: "Boyasız Göçük Düzeltme", description: "Boyasız göçük düzeltme hizmeti hakkında bilgi almak için Olcaylar ile iletişime geçin.", price: "", visible: true }
   ];
   const baseContent = {
     heroTitle: "Kaporta ve oto boya.",
     heroSummary: "Araç onarım hizmetleri için Olcaylar'a telefonla ulaşın veya WhatsApp'tan yazın.",
+    aboutIntro: "Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi'nde araç kaporta ve boya hizmetleri sunar.",
+    contactIntro: "Hizmet kapsamı ve fiyat bilgisi için telefonla arayın veya WhatsApp üzerinden mesaj gönderin.",
     phone: "0507 193 19 30",
     address: "Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir",
     hours: "Pazartesi – Cumartesi, 08.00 – 18.00"
   };
   const baseMedia = [
-    { id: "workshop-1", title: "Araç hazırlığı", src: "../assets/images/atolyede-arac-hazirligi.jpeg" },
-    { id: "workshop-2", title: "Yüzey hazırlığı", src: "../assets/images/arac-yuzey-hazirligi.jpeg" },
-    { id: "workshop-3", title: "Atölyeden görünüm", src: "../assets/images/atolyeden-arac-gorunumu.jpeg" },
-    { id: "workshop-4", title: "Atölye dış görünüm", src: "../assets/images/atolye-dis-gorunum-detayi.jpeg" },
+    { id: "workshop-1", title: "Atölyede araç hazırlığı", src: "../assets/images/atolyede-arac-hazirligi.jpeg" },
+    { id: "workshop-2", title: "Atölyeden araç görünümü", src: "../assets/images/atolyeden-arac-gorunumu.jpeg" },
+    { id: "workshop-3", title: "Kaporta detayı", src: "../assets/images/arac-kaporta-detayi.jpeg" },
+    { id: "workshop-4", title: "Yüzey hazırlığı", src: "../assets/images/arac-yuzey-hazirligi.jpeg" },
     { id: "workshop-5", title: "Ön aksam çalışması", src: "../assets/images/on-aksam-calismasi.jpeg" },
-    { id: "workshop-6", title: "Kaporta detayı", src: "../assets/images/arac-kaporta-detayi.jpeg" }
+    { id: "workshop-6", title: "Atölye dış görünümü", src: "../assets/images/atolye-dis-gorunum-detayi.jpeg" }
   ];
-  let state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {} };
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
-    if (stored) {
-      state.services = baseServices.map((item) => ({ ...item, ...(stored.services || []).find((saved) => saved.id === item.id) }));
-      state.content = { ...baseContent, ...(stored.content || {}) };
-      state.images = stored.images || {};
-    }
-  } catch (_) { /* Keep the safe defaults if this browser has no usable local storage. */ }
-
-  const saveState = () => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-      return true;
-    } catch (_) {
-      showToast("Tarayıcı saklama alanı dolu. Daha küçük bir görsel seçin.");
-      return false;
-    }
-  };
   const toast = document.querySelector("#admin-toast");
   let toastTimer;
   const showToast = (message) => {
@@ -55,6 +43,52 @@
     if (value === "" || value === null || value === undefined || !Number.isFinite(Number(value))) return "Fiyat eklenmedi";
     return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(Number(value));
   };
+  let client = null;
+  if (liveMode) {
+    try { client = await backend.getClient(); }
+    catch (_) { /* Fail closed below; live mode never falls back to local demo saves. */ }
+  }
+  if (isPanel && liveMode) {
+    if (!client) { location.replace("index.html?connection=unavailable"); return; }
+    let user = null;
+    try {
+      const { data, error } = await client.auth.getUser();
+      if (error) throw error;
+      user = data.user;
+    } catch (_) { location.replace("index.html?connection=unavailable"); return; }
+    if (!user || user.app_metadata?.role !== "admin") {
+      await client.auth.signOut().catch(() => {});
+      location.replace("index.html?access=denied");
+      return;
+    }
+    const notice = document.querySelector(".preview-notice");
+    if (notice) notice.hidden = true;
+    const modePill = document.querySelector(".topbar-right .preview-pill");
+    if (modePill) modePill.textContent = "Canlı yönetim";
+    const account = document.querySelector(".account-chip strong");
+    if (account) account.textContent = user.email || "Yetkili kullanıcı";
+    const reset = document.querySelector("#reset-demo");
+    if (reset) reset.hidden = true;
+    const mediaNote = document.querySelector(".media-footnote");
+    if (mediaNote) mediaNote.textContent = "Yüklenen görsel kaydedildiğinde atölye galerisinde tüm ziyaretçilere görünür.";
+    document.documentElement.style.visibility = "visible";
+  }
+  if (liveMode && !client && !isPanel) {
+    const message = document.querySelector("#auth-message");
+    if (message) message.textContent = "Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.";
+  }
+
+  let state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {} };
+  if (!liveMode) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (stored) {
+        state.services = baseServices.map((item) => ({ ...item, ...(stored.services || []).find((saved) => saved.id === item.id) }));
+        state.content = { ...baseContent, ...(stored.content || {}) };
+        state.images = stored.images || {};
+      }
+    } catch (_) { /* Keep safe defaults if local storage is unavailable. */ }
+  }
 
   const serviceRows = document.querySelector("#service-rows");
   const miniList = document.querySelector("#mini-service-list");
@@ -62,7 +96,54 @@
   const priceNode = document.querySelector("#price-count");
   const serviceDialog = document.querySelector("#service-dialog");
   const serviceForm = document.querySelector("#service-form");
+  const contentForm = document.querySelector("#content-form");
+  const mediaGrid = document.querySelector("#media-grid");
+  let liveContentLoaded = !liveMode;
   const closeDialog = () => serviceDialog?.close();
+
+  async function loadLiveState() {
+    if (!liveMode || !client) return;
+    const [settingsResult, servicesResult, mediaResult] = await Promise.all([
+      client.from("site_settings").select("*").eq("id", 1).maybeSingle(),
+      client.from("services").select("*").order("sort_order"),
+      client.from("site_media").select("*").order("sort_order")
+    ]);
+    for (const result of [settingsResult, servicesResult, mediaResult]) if (result.error) throw result.error;
+    if (!settingsResult.data) throw new Error("Site ayar kaydı bulunamadı. Kurulum SQL dosyasını kontrol edin.");
+    const settings = settingsResult.data;
+    state.content = {
+      heroTitle: settings.hero_title,
+      heroSummary: settings.home_intro,
+      aboutIntro: settings.about_intro,
+      contactIntro: settings.contact_intro,
+      phone: settings.phone,
+      address: settings.address,
+      hours: settings.hours
+    };
+    state.services = (servicesResult.data || []).map((item) => ({
+      id: item.id, name: item.title, description: item.description,
+      price: item.price_amount ?? "", visible: item.is_active
+    }));
+    state.images = {};
+    (mediaResult.data || []).forEach((item) => {
+      if (item.image_path) state.images[item.id] = backend.publicMediaUrl(client, item.image_path);
+    });
+  }
+
+  if (isPanel && liveMode && client) {
+    try { await loadLiveState(); liveContentLoaded = true; }
+    catch (error) {
+      document.documentElement.style.visibility = "visible";
+      showToast("Canlı içerik yüklenemedi. Veritabanı şemasını ve bağlantıyı kontrol edin.");
+      console.error("Olcaylar admin content load failed", error);
+    }
+    document.querySelectorAll(".form-footer > span").forEach((node) => { node.textContent = "Kaydedilen içerikler tüm ziyaretçilere anında yansır."; });
+  }
+
+  const saveDemo = () => {
+    try { localStorage.setItem(storageKey, JSON.stringify(state)); return true; }
+    catch (_) { showToast("Tarayıcı saklama alanı dolu. Daha küçük bir görsel seçin."); return false; }
+  };
   const renderServices = () => {
     if (serviceRows) {
       serviceRows.replaceChildren();
@@ -73,7 +154,7 @@
         const number = document.createElement("span"); number.className = "table-service-no"; number.textContent = String(index + 1).padStart(2, "0");
         const textWrap = document.createElement("span");
         const name = document.createElement("strong"); name.textContent = service.name;
-        const slug = document.createElement("small"); slug.textContent = "/hizmetler#" + service.id;
+        const slug = document.createElement("small"); slug.textContent = `/hizmetler#${service.id}`;
         textWrap.append(name, slug); nameWrap.append(number, textWrap); nameCell.append(nameWrap);
         const priceCell = document.createElement("td"); priceCell.textContent = money(service.price); if (!service.price) priceCell.className = "price-empty";
         const statusCell = document.createElement("td"); const status = document.createElement("span"); status.className = "status-pill" + (service.visible ? "" : " is-hidden");
@@ -84,7 +165,7 @@
     }
     if (miniList) {
       miniList.replaceChildren();
-      state.services.slice(0, 4).forEach((service, index) => {
+      state.services.filter((service) => service.visible).slice(0, 4).forEach((service, index) => {
         const row = document.createElement("div"); row.className = "mini-service";
         const num = document.createElement("span"); num.className = "mini-no"; num.textContent = String(index + 1).padStart(2, "0");
         const title = document.createElement("span"); title.className = "mini-service-name"; title.textContent = service.name;
@@ -93,15 +174,15 @@
       });
     }
     if (countNode) countNode.textContent = String(state.services.filter((service) => service.visible).length);
-    if (priceNode) priceNode.textContent = state.services.filter((service) => service.price !== "" && service.price !== null && service.price !== undefined).length + " / " + state.services.length;
+    if (priceNode) priceNode.textContent = `${state.services.filter((service) => service.price !== "" && service.price !== null && service.price !== undefined).length} / ${state.services.length}`;
   };
-  renderServices();
 
   const editService = (id) => {
     const service = state.services.find((item) => item.id === id);
     if (!service || !serviceForm || !serviceDialog) return;
     serviceForm.elements.id.value = service.id;
     serviceForm.elements.name.value = service.name;
+    serviceForm.elements.description.value = service.description || "";
     serviceForm.elements.price.value = service.price || "";
     serviceForm.elements.visible.checked = Boolean(service.visible);
     document.querySelector("#dialog-title").textContent = service.name;
@@ -112,17 +193,29 @@
     const editButton = event.target.closest("[data-edit-service]");
     if (editButton) editService(editButton.dataset.editService);
   });
-  serviceForm?.addEventListener("submit", (event) => {
+  serviceForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(serviceForm);
     const item = state.services.find((service) => service.id === formData.get("id"));
     if (!item) return;
-    item.name = String(formData.get("name") || "").trim();
-    item.price = String(formData.get("price") || "").trim();
-    item.visible = serviceForm.elements.visible.checked;
-    if (saveState()) {
-      renderServices(); closeDialog(); showToast("Hizmet taslağı kaydedildi. Site önizlemesini yenileyin.");
+    const values = {
+      name: String(formData.get("name") || "").trim(),
+      description: String(formData.get("description") || "").trim(),
+      price: String(formData.get("price") || "").trim(),
+      visible: serviceForm.elements.visible.checked
+    };
+    if (liveMode) {
+      if (!client) { showToast("Canlı yönetim bağlantısı hazır değil. Hiçbir değişiklik kaydedilmedi."); return; }
+      if (!liveContentLoaded) { showToast("Canlı içerik henüz yüklenmedi. Hiçbir değişiklik kaydedilmedi."); return; }
+      const { error } = await client.from("services").update({
+        title: values.name, description: values.description,
+        price_amount: values.price === "" ? null : Number(values.price), is_active: values.visible
+      }).eq("id", item.id);
+      if (error) { showToast("Hizmet kaydedilemedi. Yönetici yetkisini kontrol edin."); return; }
+      Object.assign(item, values); renderServices(); closeDialog(); showToast("Hizmet canlı siteye kaydedildi."); return;
     }
+    Object.assign(item, values);
+    if (saveDemo()) { renderServices(); closeDialog(); showToast("Hizmet taslağı bu tarayıcıya kaydedildi."); }
   });
   document.querySelector("#close-dialog")?.addEventListener("click", closeDialog);
   document.querySelector("#cancel-dialog")?.addEventListener("click", closeDialog);
@@ -133,58 +226,86 @@
     serviceRows?.querySelectorAll("tr").forEach((row) => { row.hidden = !row.textContent.toLocaleLowerCase("tr-TR").includes(query); });
   });
 
-  const contentForm = document.querySelector("#content-form");
   if (contentForm) {
-    Object.entries(state.content).forEach(([key, value]) => { if (contentForm.elements[key]) contentForm.elements[key].value = value; });
-    contentForm.addEventListener("submit", (event) => {
+    Object.entries(state.content).forEach(([key, value]) => { if (contentForm.elements[key]) contentForm.elements[key].value = value || ""; });
+    contentForm.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const formData = new FormData(contentForm);
-      state.content = { ...state.content, ...Object.fromEntries(formData.entries()) };
-      if (saveState()) showToast("Site içerik taslağı kaydedildi. Site önizlemesini yenileyin.");
+      const values = Object.fromEntries(new FormData(contentForm).entries());
+      if (liveMode) {
+        if (!client) { showToast("Canlı yönetim bağlantısı hazır değil. Hiçbir değişiklik kaydedilmedi."); return; }
+        if (!liveContentLoaded) { showToast("Canlı içerik henüz yüklenmedi. Hiçbir değişiklik kaydedilmedi."); return; }
+        const { error } = await client.from("site_settings").update({
+          hero_title: values.heroTitle.trim(), home_intro: values.heroSummary.trim(),
+          about_intro: values.aboutIntro.trim(), contact_intro: values.contactIntro.trim(),
+          phone: values.phone.trim(), address: values.address.trim(), hours: values.hours.trim()
+        }).eq("id", 1);
+        if (error) { showToast("Site içerikleri kaydedilemedi. Yönetici yetkisini kontrol edin."); return; }
+        state.content = { ...state.content, ...values };
+        showToast("İçerikler tüm site sayfalarına kaydedildi."); return;
+      }
+      state.content = { ...state.content, ...values };
+      if (saveDemo()) showToast("Site içerik taslağı bu tarayıcıya kaydedildi.");
     });
   }
 
-  const mediaGrid = document.querySelector("#media-grid");
   if (mediaGrid) {
     baseMedia.forEach((media, index) => {
       const card = document.createElement("article"); card.className = "media-item";
       const thumb = document.createElement("div"); thumb.className = "media-thumb";
       const img = document.createElement("img"); img.src = state.images[media.id] || media.src; img.alt = media.title; thumb.append(img);
-      const tag = document.createElement("span"); tag.className = "media-number"; tag.textContent = String(index + 1).padStart(2, "0") + " / FOTOĞRAF"; thumb.append(tag);
+      const tag = document.createElement("span"); tag.className = "media-number"; tag.textContent = `${String(index + 1).padStart(2, "0")} / FOTOĞRAF`; thumb.append(tag);
       const info = document.createElement("div"); info.className = "media-info";
       const name = document.createElement("strong"); name.textContent = media.title;
-      const input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp"; input.className = "hidden-file"; input.setAttribute("aria-label", media.title + " için yeni görsel seç");
+      const input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp"; input.className = "hidden-file"; input.setAttribute("aria-label", `${media.title} için yeni görsel seç`);
       const button = document.createElement("button"); button.type = "button"; button.textContent = "Görseli değiştir"; button.addEventListener("click", () => input.click());
       input.addEventListener("change", async () => {
         const file = input.files && input.files[0];
         if (!file) return;
         try {
-          const dataUrl = await compressImage(file);
-          state.images[media.id] = dataUrl;
-          if (saveState()) { img.src = dataUrl; showToast("Görsel taslağı bu tarayıcıya kaydedildi. Site önizlemesini yenileyin."); }
-        } catch (_) { showToast("Bu görsel işlenemedi. JPG, PNG veya WebP dosyası seçin."); }
+          const blob = await compressImage(file);
+          if (liveMode) {
+            if (!client) { showToast("Canlı yönetim bağlantısı hazır değil. Görsel yüklenmedi."); return; }
+            if (!liveContentLoaded) { showToast("Canlı içerik henüz yüklenmedi. Görsel yüklenmedi."); return; }
+            const path = `${media.id}/image.jpg`;
+            const { error: uploadError } = await client.storage.from("site-media").upload(path, blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+            if (uploadError) { showToast("Görsel yüklenemedi. Depolama yetkisini kontrol edin."); return; }
+            const { error: updateError } = await client.from("site_media").update({ image_path: path }).eq("id", media.id);
+            if (updateError) { showToast("Görsel kaydı güncellenemedi."); return; }
+            const url = backend.publicMediaUrl(client, path);
+            state.images[media.id] = url; img.src = url; showToast("Görsel canlı site galerisine kaydedildi."); return;
+          }
+          state.images[media.id] = await blobToDataUrl(blob);
+          if (saveDemo()) { img.src = state.images[media.id]; showToast("Görsel taslağı bu tarayıcıya kaydedildi."); }
+        } catch (_) { showToast("Görsel işlenemedi. JPG, PNG veya WebP dosyası seçin."); }
       });
       info.append(name, button, input); card.append(thumb, info); mediaGrid.append(card);
     });
   }
+
   function compressImage(file) {
     return new Promise((resolve, reject) => {
-      if (!file.type.startsWith("image/")) { reject(new Error("Unsupported file")); return; }
+      if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { reject(new Error("Unsupported image type")); return; }
       const objectUrl = URL.createObjectURL(file); const image = new Image();
       image.onload = () => {
         URL.revokeObjectURL(objectUrl);
-        const scale = Math.min(1, 1400 / Math.max(image.naturalWidth, image.naturalHeight));
+        const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
         const canvas = document.createElement("canvas"); canvas.width = Math.round(image.naturalWidth * scale); canvas.height = Math.round(image.naturalHeight * scale);
         const context = canvas.getContext("2d"); if (!context) { reject(new Error("No canvas")); return; }
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         canvas.toBlob((blob) => {
           if (!blob) { reject(new Error("Could not encode image")); return; }
-          if (blob.size > 950000) { reject(new Error("Image too large after compression")); return; }
-          const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(blob);
-        }, "image/jpeg", 0.78);
+          if (blob.size > 7500000) { reject(new Error("Image too large after compression")); return; }
+          resolve(blob);
+        }, "image/jpeg", 0.82);
       };
       image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Could not load image")); };
       image.src = objectUrl;
+    });
+  }
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      if (blob.size > 950000) { reject(new Error("Demo image is too large for browser storage")); return; }
+      const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(blob);
     });
   }
 
@@ -197,20 +318,51 @@
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
   document.querySelectorAll("[data-go-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.goView)));
   document.querySelector(".notice-close")?.addEventListener("click", (event) => event.currentTarget.closest(".preview-notice").remove());
+  document.querySelector("[data-admin-logout]")?.addEventListener("click", async (event) => {
+    if (!liveMode) return;
+    event.preventDefault();
+    if (client) await client.auth.signOut();
+    location.replace("index.html");
+  });
   document.querySelector("#reset-demo")?.addEventListener("click", () => {
-    try { localStorage.removeItem(storageKey); } catch (_) { /* No persistent draft to clear. */ }
+    if (liveMode) return;
+    try { localStorage.removeItem(storageKey); } catch (_) { /* No persistent demo data to clear. */ }
     state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {} };
     contentForm?.reset();
-    if (contentForm) Object.entries(baseContent).forEach(([key, value]) => { contentForm.elements[key].value = value; });
+    if (contentForm) Object.entries(baseContent).forEach(([key, value]) => { if (contentForm.elements[key]) contentForm.elements[key].value = value; });
     renderServices();
-    if (mediaGrid) { mediaGrid.replaceChildren(); location.reload(); return; }
+    if (mediaGrid) { location.reload(); return; }
     showToast("Demo değişiklikleri sıfırlandı.");
   });
+  renderServices();
 
   const loginForm = document.querySelector("#login-form");
-  loginForm?.addEventListener("submit", (event) => {
+  loginForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.querySelector("#auth-message");
-    if (message) message.textContent = "Bu konseptte kullanıcı doğrulaması bağlı değil. Panel görünümü için demo bağlantısını kullanın.";
+    const setMessage = (text) => { if (message) message.textContent = text; };
+    if (!liveMode) { setMessage("Canlı giriş henüz yapılandırılmadı. Bu ekran yalnızca panel önizlemesidir."); return; }
+    if (!client) { setMessage("Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin."); return; }
+    const email = String(loginForm.elements.email.value || "").trim();
+    const password = String(loginForm.elements.password.value || "");
+    setMessage("Güvenli oturum açılıyor…");
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error || !data.user) { setMessage("Giriş başarısız. E-posta ve şifreyi kontrol edin."); return; }
+    if (data.user.app_metadata?.role !== "admin") {
+      await client.auth.signOut();
+      setMessage("Bu hesap için yönetici erişimi tanımlı değil.");
+      return;
+    }
+    location.assign("panel.html");
   });
+  if (loginForm && liveMode) {
+    if (location.search.includes("access=denied")) document.querySelector("#auth-message").textContent = "Yönetici erişimi bulunamadı. Bu panel yalnızca yetkili hesaplara açıktır.";
+    if (location.search.includes("connection=unavailable")) document.querySelector("#auth-message").textContent = "Canlı yönetim bağlantısı kullanılamıyor. Lütfen daha sonra tekrar deneyin.";
+    if (client) {
+      const { data } = await client.auth.getUser().catch(() => ({ data: { user: null } }));
+      if (data.user?.app_metadata?.role === "admin") location.replace("panel.html");
+    }
+    const demoCallout = document.querySelector(".demo-callout");
+    if (demoCallout) demoCallout.hidden = true;
+  }
 })();

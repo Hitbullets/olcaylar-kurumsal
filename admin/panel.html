@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#090a0b" />
     <title>Yönetim Paneli Taslağı | Olcaylar</title>
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css?v=20261128-1" />
   </head>
   <body class="admin-page">
     <a class="skip-link" href="#admin-main">İçeriğe geç</a>
@@ -18,7 +18,7 @@
           <button class="side-link" type="button" data-view="media"><span>▣</span>Görseller</button>
           <button class="side-link" type="button" data-view="access"><span>♙</span>Yetkili erişimi</button>
         </nav>
-        <div class="sidebar-bottom"><a href="../index.html" target="_blank" rel="noopener">Siteyi görüntüle <span aria-hidden="true">↗</span></a><a href="index.html">Oturumu kapat <span aria-hidden="true">↗</span></a></div>
+        <div class="sidebar-bottom"><a href="../index.html" target="_blank" rel="noopener">Siteyi görüntüle <span aria-hidden="true">↗</span></a><a href="index.html" data-admin-logout>Oturumu kapat <span aria-hidden="true">↗</span></a></div>
       </aside>
 
       <main class="admin-main" id="admin-main">
@@ -47,7 +47,7 @@
 
           <section class="admin-view" id="view-content" data-view-panel="content" hidden>
             <div class="view-heading"><div><p class="eyebrow">OLCAYLAR / SAYFA METİNLERİ</p><h1>Site içerikleri</h1><p>Önceden tanımlanmış içerik alanlarını güncelleyin.</p></div></div>
-            <form class="admin-card content-form" id="content-form"><div class="card-heading"><div><p class="micro-label">ANA SAYFA</p><h2>Başlık ve açıklama</h2></div><span class="field-count">01 / 03</span></div><div class="field-grid"><label class="field-wide">Ana başlık<input name="heroTitle" maxlength="80" value="Kaporta ve oto boya." /></label><label class="field-wide">Kısa açıklama<textarea name="heroSummary" rows="3" maxlength="220">Araç onarım hizmetleri için Olcaylar'a telefonla ulaşın veya WhatsApp'tan yazın.</textarea><small>En fazla 220 karakter</small></label></div><div class="card-heading form-section-heading"><div><p class="micro-label">İŞLETME BİLGİLERİ</p><h2>İletişim ve konum</h2></div><span class="field-count">02 / 03</span></div><div class="field-grid"><label>Telefon<input name="phone" inputmode="tel" maxlength="24" value="0507 193 19 30" /></label><label>Adres<textarea name="address" rows="2" maxlength="180">Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir</textarea></label><label class="field-wide">Çalışma saatleri<input name="hours" maxlength="100" value="Pazartesi – Cumartesi, 08.00 – 18.00" /></label></div><div class="form-footer"><span>Değişiklikler taslak önizlemesine kaydedilir.</span><button class="admin-button primary-button" type="submit">İçerikleri kaydet <span aria-hidden="true">✓</span></button></div></form>
+            <form class="admin-card content-form" id="content-form"><div class="card-heading"><div><p class="micro-label">ANA SAYFA</p><h2>Başlık ve açıklama</h2></div><span class="field-count">01 / 03</span></div><div class="field-grid"><label class="field-wide">Ana başlık<input name="heroTitle" maxlength="80" required value="Kaporta ve oto boya." /></label><label class="field-wide">Kısa açıklama<textarea name="heroSummary" rows="3" maxlength="220" required>Araç onarım hizmetleri için Olcaylar'a telefonla ulaşın veya WhatsApp'tan yazın.</textarea><small>En fazla 220 karakter</small></label><label class="field-wide">Hakkımızda kısa açıklaması<textarea name="aboutIntro" rows="3" maxlength="320" required>Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi'nde araç kaporta ve boya hizmetleri sunar.</textarea><small>En fazla 320 karakter</small></label><label class="field-wide">İletişim sayfası açıklaması<textarea name="contactIntro" rows="3" maxlength="220" required>Hizmet kapsamı ve fiyat bilgisi için telefonla arayın veya WhatsApp üzerinden mesaj gönderin.</textarea><small>En fazla 220 karakter</small></label></div><div class="card-heading form-section-heading"><div><p class="micro-label">İŞLETME BİLGİLERİ</p><h2>İletişim ve konum</h2></div><span class="field-count">02 / 03</span></div><div class="field-grid"><label>Telefon<input name="phone" inputmode="tel" maxlength="24" required value="0507 193 19 30" /></label><label>Adres<textarea name="address" rows="2" maxlength="180" required>Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir</textarea></label><label class="field-wide">Çalışma saatleri<input name="hours" maxlength="100" required value="Pazartesi – Cumartesi, 08.00 – 18.00" /></label></div><div class="form-footer"><span>Kaydettiğiniz değişiklikler tüm sayfalarda görünür.</span><button class="admin-button primary-button" type="submit">İçerikleri kaydet <span aria-hidden="true">✓</span></button></div></form>
           </section>
 
           <section class="admin-view" id="view-media" data-view-panel="media" hidden>
@@ -64,8 +64,10 @@
         </div>
       </main>
     </div>
-    <dialog class="edit-dialog" id="service-dialog" aria-labelledby="dialog-title"><form id="service-form" method="dialog"><div class="dialog-heading"><div><p class="micro-label">HİZMET DÜZENLE</p><h2 id="dialog-title">Hizmet</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Pencereyi kapat">×</button></div><input type="hidden" name="id" /><label>Hizmet adı<input name="name" maxlength="90" required /></label><label>Fiyat (TL)<input name="price" type="number" min="0" step="50" inputmode="decimal" placeholder="Fiyat gösterilmeyecek" /><small>Boş bırakılırsa sitede fiyat sorulması için iletişim bağlantısı gösterilir.</small></label><label class="toggle-field"><input name="visible" type="checkbox" /><span><strong>Sitede göster</strong><small>Kapalıysa hizmet listesinde görünmez.</small></span></label><div class="dialog-actions"><button class="admin-button secondary-button" type="button" id="cancel-dialog">Vazgeç</button><button class="admin-button primary-button" type="submit">Taslağı kaydet <span aria-hidden="true">✓</span></button></div></form></dialog>
+    <dialog class="edit-dialog" id="service-dialog" aria-labelledby="dialog-title"><form id="service-form" method="dialog"><div class="dialog-heading"><div><p class="micro-label">HİZMET DÜZENLE</p><h2 id="dialog-title">Hizmet</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Pencereyi kapat">×</button></div><input type="hidden" name="id" /><label>Hizmet adı<input name="name" maxlength="90" required /></label><label>Hizmet açıklaması<textarea name="description" rows="3" maxlength="320" required></textarea><small>En fazla 320 karakter</small></label><label>Fiyat (TL)<input name="price" type="number" min="0" step="50" inputmode="decimal" placeholder="Fiyat gösterilmeyecek" /><small>Boş bırakılırsa sitede fiyat sorulması için iletişim bağlantısı gösterilir.</small></label><label class="toggle-field"><input name="visible" type="checkbox" /><span><strong>Sitede göster</strong><small>Kapalıysa hizmet listesinde görünmez.</small></span></label><div class="dialog-actions"><button class="admin-button secondary-button" type="button" id="cancel-dialog">Vazgeç</button><button class="admin-button primary-button" type="submit">Taslağı kaydet <span aria-hidden="true">✓</span></button></div></form></dialog>
     <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
-    <script src="admin.js" defer></script>
+    <script src="../assets/js/supabase-config.js?v=20261128-1" defer></script>
+    <script src="../assets/js/supabase-client.js?v=20261128-1" defer></script>
+    <script src="admin.js?v=20261128-1" defer></script>
   </body>
 </html>

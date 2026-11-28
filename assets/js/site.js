@@ -105,7 +105,8 @@
     if (vehicle) parts.push(`Araç: ${vehicle}`);
     if (details) parts.push(`Talep: ${details}`);
     parts.push("Bilgi almak istiyorum.");
-    const url = `https://wa.me/905071931930?text=${encodeURIComponent(parts.join("\n"))}`;
+    const storedPhone = document.querySelector('a[href*="wa.me/"]')?.href.match(/wa\.me\/(\d+)/)?.[1] || "905071931930";
+    const url = `https://wa.me/${storedPhone}?text=${encodeURIComponent(parts.join("\n"))}`;
     window.open(url, "_blank", "noopener,noreferrer");
   });
 
