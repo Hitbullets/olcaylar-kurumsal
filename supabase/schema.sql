@@ -4,9 +4,9 @@
 create table if not exists public.site_settings (
   id smallint primary key default 1 check (id = 1),
   hero_title text not null default 'Kaporta ve oto boya.' check (char_length(hero_title) between 2 and 80),
-  home_intro text not null default 'Araç onarım hizmetleri için Olcaylar''a telefonla ulaşın veya WhatsApp''tan yazın.' check (char_length(home_intro) between 2 and 220),
-  about_intro text not null default 'Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi''nde araç kaporta ve boya hizmetleri sunar.' check (char_length(about_intro) between 2 and 320),
-  contact_intro text not null default 'Hizmet kapsamı ve fiyat bilgisi için telefonla arayın veya WhatsApp üzerinden mesaj gönderin.' check (char_length(contact_intro) between 2 and 220),
+  home_intro text not null default 'Aracınızın ihtiyacını anlatın; hizmet kapsamı ve fiyat bilgisi için Olcaylar ile görüşün.' check (char_length(home_intro) between 2 and 220),
+  about_intro text not null default 'Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi''nde araç kaporta ve boya hizmetleri sunar. Hizmet kapsamı ve fiyat bilgisi için doğrudan iletişim kurabilirsiniz.' check (char_length(about_intro) between 2 and 320),
+  contact_intro text not null default 'Aracınızın ihtiyacını paylaşın; hizmet kapsamı ve fiyat bilgisi için telefonla arayın veya WhatsApp''tan yazın.' check (char_length(contact_intro) between 2 and 220),
   phone text not null default '0507 193 19 30' check (char_length(phone) between 7 and 32),
   address text not null default 'Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir' check (char_length(address) between 5 and 220),
   hours text not null default 'Pazartesi – Cumartesi, 08.00 – 18.00' check (char_length(hours) between 2 and 100),
@@ -38,12 +38,12 @@ create table if not exists public.site_media (
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 
 insert into public.services (id, title, description, sort_order) values
-  ('oto-boya','Oto Boya','Oto boya hizmeti hakkında bilgi almak için Olcaylar ile iletişime geçin.',1),
-  ('kaporta-onarimi','Kaporta Onarımı','Kaporta onarımı hakkında bilgi almak için Olcaylar ile iletişime geçin.',2),
-  ('plastik-tampon','Plastik Tampon ve Araç Aksamı Onarımı','Plastik tampon ve araç aksamı onarımı hakkında bilgi için iletişime geçin.',3),
-  ('pasta-cila','Pasta ve Cila Uygulaması','Pasta ve cila uygulaması hakkında bilgi almak için Olcaylar ile iletişime geçin.',4),
-  ('sigorta-kasko','Sigorta ve Kasko İşlemleri ile Hasar Onarımı','Sigorta ve kasko işlemleri ile hasar onarımı hakkında bilgi için iletişime geçin.',5),
-  ('boyasiz-gocuk','Boyasız Göçük Düzeltme','Boyasız göçük düzeltme hizmeti hakkında bilgi almak için iletişime geçin.',6)
+  ('oto-boya','Oto Boya','Oto boya ihtiyacınızı ve araçla ilgili detayları iletin; işlem kapsamı ve fiyatı doğrudan görüşün.',1),
+  ('kaporta-onarimi','Kaporta Onarımı','Kaporta hasarını kısaca aktarın; aracınız için sunulabilecek işlemleri Olcaylar ile konuşun.',2),
+  ('plastik-tampon','Plastik Tampon ve Araç Aksamı Onarımı','Tampon veya araç aksamındaki onarım ihtiyacını iletin; kapsam ve fiyat için bilgi alın.',3),
+  ('pasta-cila','Pasta ve Cila Uygulaması','Pasta ve cila uygulamasının aracınıza uygunluğunu ve fiyatını görüşmek için bize yazın.',4),
+  ('sigorta-kasko','Sigorta ve Kasko İşlemleri ile Hasar Onarımı','Sigorta veya kasko kapsamında hasar onarımı hakkında bilgi almak için Olcaylar''a ulaşın.',5),
+  ('boyasiz-gocuk','Boyasız Göçük Düzeltme','Boyasız göçük düzeltme talebinizi iletin; uygun işlem ve fiyat için görüşün.',6)
 on conflict (id) do nothing;
 
 insert into public.site_media (id, title, alt_text, sort_order) values
