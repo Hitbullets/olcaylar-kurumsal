@@ -6,18 +6,18 @@
   if (liveMode && isPanel) document.documentElement.style.visibility = "hidden";
 
   const baseServices = [
-    { id: "oto-boya", name: "Oto Boya", description: "Oto boya ihtiyacınızı ve araçla ilgili detayları iletin; işlem kapsamı ve fiyatı doğrudan görüşün.", price: "", visible: true },
-    { id: "kaporta-onarimi", name: "Kaporta Onarımı", description: "Kaporta hasarını kısaca aktarın; aracınız için sunulabilecek işlemleri Olcaylar ile konuşun.", price: "", visible: true },
-    { id: "plastik-tampon", name: "Plastik Tampon ve Araç Aksamı Onarımı", description: "Tampon veya araç aksamındaki onarım ihtiyacını iletin; kapsam ve fiyat için bilgi alın.", price: "", visible: true },
-    { id: "pasta-cila", name: "Pasta ve Cila Uygulaması", description: "Pasta ve cila uygulamasının aracınıza uygunluğunu ve fiyatını görüşmek için bize yazın.", price: "", visible: true },
-    { id: "sigorta-kasko", name: "Sigorta ve Kasko İşlemleri ile Hasar Onarımı", description: "Sigorta veya kasko kapsamında hasar onarımı hakkında bilgi almak için Olcaylar'a ulaşın.", price: "", visible: true },
-    { id: "boyasiz-gocuk", name: "Boyasız Göçük Düzeltme", description: "Boyasız göçük düzeltme talebinizi iletin; uygun işlem ve fiyat için görüşün.", price: "", visible: true }
+    { id: "oto-boya", name: "Oto Boya", description: "Oto boya ihtiyacınızı paylaşın. Kapsam ve fiyat bilgisi için Olcaylar ile görüşün.", price: "", visible: true },
+    { id: "kaporta-onarimi", name: "Kaporta Onarımı", description: "Kaporta onarımı ihtiyacınızı anlatın; kapsam ve fiyat bilgisini Olcaylar ile görüşün.", price: "", visible: true },
+    { id: "plastik-tampon", name: "Plastik Tampon ve Araç Aksamı Onarımı", description: "Tampon veya araç aksamındaki onarım ihtiyacı için Olcaylar’dan bilgi alın.", price: "", visible: true },
+    { id: "pasta-cila", name: "Pasta ve Cila Uygulaması", description: "Pasta ve cila uygulaması hakkında bilgi ve fiyat için Olcaylar ile görüşün.", price: "", visible: true },
+    { id: "sigorta-kasko", name: "Sigorta ve Kasko İşlemleri ile Hasar Onarımı", description: "Sigorta ve kasko işlemleriyle ilgili hasar onarımı hakkında bilgi için Olcaylar’a ulaşın.", price: "", visible: true },
+    { id: "boyasiz-gocuk", name: "Boyasız Göçük Düzeltme", description: "Boyasız göçük düzeltme ihtiyacınızı paylaşın; kapsam ve fiyat için Olcaylar ile görüşün.", price: "", visible: true }
   ];
   const baseContent = {
     heroTitle: "Kaporta ve oto boya.",
-    heroSummary: "Aracınızın ihtiyacını anlatın; hizmet kapsamı ve fiyat bilgisi için Olcaylar ile görüşün.",
-    aboutIntro: "Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi'nde araç kaporta ve boya hizmetleri sunar. Hizmet kapsamı ve fiyat bilgisi için doğrudan iletişim kurabilirsiniz.",
-    contactIntro: "Aracınızın ihtiyacını paylaşın; hizmet kapsamı ve fiyat bilgisi için telefonla arayın veya WhatsApp'tan yazın.",
+    heroSummary: "Aracınızdaki kaporta veya boya ihtiyacını paylaşın. Hizmet kapsamı ve fiyat bilgisi için Olcaylar ile görüşün; fiyat araç incelendikten sonra netleşir.",
+    aboutIntro: "Olcaylar Kaporta ve Boya Servisi, Eskişehir Emek Mahallesi Küçük Sanayi’de hizmet verir. Hizmet kapsamı ve fiyat bilgisi için doğrudan iletişim kurabilirsiniz.",
+    contactIntro: "Hizmet kapsamı ve fiyat bilgisi için Olcaylar’ı arayın veya WhatsApp’tan yazın. Fiyat, araç fiziki olarak incelendikten sonra netleşir.",
     phone: "0507 193 19 30",
     address: "Emek Mahallesi, Küçük Sanayi, Uzalp Sokak No: 8, Eskişehir",
     hours: "Pazartesi – Cumartesi, 08.00 – 18.00"

@@ -23,7 +23,7 @@
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.15 : 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.1 : 1.55));
         renderer.setSize(Math.max(1, bounds.width), Math.max(1, bounds.height), false);
       } catch (_) {
         markFallback();
@@ -35,8 +35,11 @@
 
       const scene = new THREE.Scene();
       const isVehicle = sceneKind === "vehicle";
+      const mobileViewport = window.matchMedia("(max-width: 760px)").matches;
+      const baseCameraY = isVehicle ? 0.95 : 0.1;
+      const baseCameraZ = isVehicle ? 8.2 : 4.35;
       const camera = new THREE.PerspectiveCamera(isVehicle ? 34 : 40, 1, 0.1, 60);
-      camera.position.set(0, isVehicle ? 0.95 : 0.1, isVehicle ? 8.2 : 4.35);
+      camera.position.set(0, baseCameraY, baseCameraZ);
       camera.lookAt(0, 0, 0);
 
       scene.add(new THREE.AmbientLight(0xbfc6c8, 1.5));
@@ -165,8 +168,8 @@
       };
 
       const addSurface = () => {
-        const cols = 46;
-        const rows = 30;
+        const cols = mobileViewport ? 30 : 46;
+        const rows = mobileViewport ? 18 : 30;
         const positions = new Float32Array((cols + 1) * (rows + 1) * 3);
         const uvs = new Float32Array((cols + 1) * (rows + 1) * 2);
         const indices = [];
@@ -233,15 +236,26 @@
       if (isVehicle) vehicle = addVehicle();
       else surface = addSurface();
 
-      const orbit = new THREE.Mesh(
-        new THREE.TorusGeometry(isVehicle ? 2.45 : 1.72, 0.008, 8, 128),
-        new THREE.MeshBasicMaterial({ color: 0xffbd00, transparent: true, opacity: 0.58 })
-      );
-      orbit.rotation.set(isVehicle ? 1.16 : 0.88, 0.14, -0.24);
-      orbit.position.z = isVehicle ? -0.5 : -0.3;
-      scene.add(orbit);
+      const orbitGroup = new THREE.Group();
+      const orbitRadius = isVehicle ? 2.45 : 1.72;
+      const orbitSpecs = [
+        { color: 0xffbd00, opacity: 0.56, rotation: [isVehicle ? 1.16 : 0.88, 0.14, -0.24], scale: 1 },
+        { color: 0xf3f2ee, opacity: 0.27, rotation: [0.48, -0.54, 0.62], scale: 0.84 },
+        { color: 0x8e959e, opacity: 0.2, rotation: [-0.72, 0.36, 0.98], scale: 1.08 }
+      ];
+      const orbits = orbitSpecs.map((spec) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(orbitRadius * spec.scale, 0.007, 6, 112),
+          new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: spec.opacity })
+        );
+        ring.rotation.set(...spec.rotation);
+        ring.position.z = isVehicle ? -0.5 : -0.3;
+        orbitGroup.add(ring);
+        return ring;
+      });
+      scene.add(orbitGroup);
 
-      const particleCount = isVehicle ? 42 : 30;
+      const particleCount = isVehicle ? (mobileViewport ? 24 : 40) : (mobileViewport ? 18 : 28);
       const particlePositions = new Float32Array(particleCount * 3);
       const particleGeometry = new THREE.BufferGeometry();
       particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
@@ -265,10 +279,27 @@
       let visible = true;
       let previous = 0;
       let elapsed = 0;
-      const reduceMotion = motionQuery.matches;
+      let scrollTarget = 0;
+      let scrollProgress = 0;
+      let scrollFrame = 0;
+      let resizeObserver = null;
+      let visibilityObserver = null;
+      const clamp01 = (value) => Math.min(1, Math.max(0, value));
+      const updateScrollTarget = () => {
+        const rect = host.getBoundingClientRect();
+        scrollTarget = clamp01((window.innerHeight - rect.top) / Math.max(1, window.innerHeight + rect.height));
+      };
+      const onScroll = () => {
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = 0;
+          updateScrollTarget();
+        });
+      };
       const resize = () => {
         const rect = host.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.1 : 1.55));
         renderer.setSize(rect.width, rect.height, false);
         camera.aspect = rect.width / rect.height;
         camera.updateProjectionMatrix();
@@ -278,13 +309,18 @@
         const delta = previous ? Math.min((time - previous) / 1000, 0.05) : 0;
         previous = time;
         elapsed += delta;
-        pointerX += (targetX - pointerX) * 0.045;
-        pointerY += (targetY - pointerY) * 0.045;
+        const frameEase = 1 - Math.exp(-delta * 4.2);
+        scrollProgress += (scrollTarget - scrollProgress) * frameEase;
+        const scrollArc = Math.sin(scrollProgress * Math.PI);
+        pointerX += (targetX - pointerX) * frameEase;
+        pointerY += (targetY - pointerY) * frameEase;
 
         if (vehicle) {
-          vehicle.rotation.y = 0.04 + Math.sin(elapsed * 0.34) * 0.16 + pointerX * 0.12;
-          vehicle.rotation.x = -0.035 + pointerY * 0.08;
-          vehicle.position.y = Math.sin(elapsed * 0.72) * 0.05;
+          vehicle.rotation.y = 0.04 + Math.sin(elapsed * 0.3) * 0.13 + (scrollProgress - 0.5) * 0.24 + pointerX * 0.1;
+          vehicle.rotation.x = -0.035 + pointerY * 0.065;
+          vehicle.rotation.z = (scrollProgress - 0.5) * 0.035;
+          vehicle.position.x = scrollArc * 0.08;
+          vehicle.position.y = Math.sin(elapsed * 0.62) * 0.035 + scrollArc * 0.035;
         }
         if (surface && waveGeometry && waveBase) {
           const position = waveGeometry.attributes.position;
@@ -297,13 +333,22 @@
           }
           position.needsUpdate = true;
           waveGeometry.computeVertexNormals();
-          surface.rotation.y = 0.12 + Math.sin(elapsed * 0.25) * 0.12 + pointerX * 0.08;
-          surface.rotation.x = -0.34 + pointerY * 0.06;
+          surface.rotation.y = 0.12 + Math.sin(elapsed * 0.22) * 0.12 + pointerX * 0.08 + (scrollProgress - 0.5) * 0.12;
+          surface.rotation.x = -0.34 + pointerY * 0.06 + (scrollProgress - 0.5) * 0.04;
           const wire = focus.children[1];
           if (wire) wire.rotation.copy(surface.rotation);
         }
 
-        orbit.rotation.z += delta * (isVehicle ? 0.055 : 0.075);
+        orbitGroup.rotation.y = Math.sin(elapsed * 0.16) * 0.045 + (scrollProgress - 0.5) * 0.08;
+        orbitGroup.rotation.z = elapsed * (isVehicle ? 0.035 : 0.045);
+        if (orbits[1]) orbits[1].rotation.z = 0.62 + Math.sin(elapsed * 0.18) * 0.06;
+        if (orbits[2]) orbits[2].rotation.x = -0.72 + Math.cos(elapsed * 0.14) * 0.055;
+        const lightSweep = elapsed * 0.24 + scrollProgress * Math.PI * 1.4;
+        edgeLight.position.x = Math.sin(lightSweep) * (isVehicle ? 3.4 : 2.4);
+        edgeLight.position.y = 0.85 + Math.cos(lightSweep * 0.72) * 0.62;
+        edgeLight.position.z = 2.45 + Math.sin(lightSweep * 0.48) * 0.45;
+        coolLight.position.x = Math.cos(lightSweep * 0.7) * (isVehicle ? 2.7 : 1.9);
+        coolLight.position.y = -0.8 + Math.sin(lightSweep * 0.55) * 0.34;
         const points = particles.geometry.attributes.position;
         for (let i = 0; i < particleCount; i += 1) {
           const angle = (Math.PI * 2 * i) / particleCount + elapsed * 0.09;
@@ -314,9 +359,15 @@
         }
         points.needsUpdate = true;
 
-        camera.position.x += ((pointerX * 0.28) - camera.position.x) * 0.025;
-        camera.position.y += (((isVehicle ? 0.95 : 0.1) + pointerY * 0.14) - camera.position.y) * 0.025;
-        camera.lookAt(0, 0, 0);
+        const cameraEase = 1 - Math.exp(-delta * 2.4);
+        const cameraDrift = Math.sin(elapsed * 0.11) * (isVehicle ? 0.22 : 0.1);
+        const cameraX = pointerX * 0.22 + cameraDrift + (scrollProgress - 0.5) * (isVehicle ? 0.34 : 0.16);
+        const cameraY = baseCameraY + pointerY * 0.12 + scrollArc * 0.1 + Math.sin(elapsed * 0.14) * 0.06;
+        const cameraZ = baseCameraZ - scrollArc * (isVehicle ? 0.28 : 0.14) + Math.cos(elapsed * 0.1) * 0.08;
+        camera.position.x += (cameraX - camera.position.x) * cameraEase;
+        camera.position.y += (cameraY - camera.position.y) * cameraEase;
+        camera.position.z += (cameraZ - camera.position.z) * cameraEase;
+        camera.lookAt(pointerX * 0.08, scrollArc * 0.04, 0);
         renderer.render(scene, camera);
       };
 
@@ -331,6 +382,7 @@
         }
       };
       const onPointerMove = (event) => {
+        if (motionQuery.matches) return;
         const rect = host.getBoundingClientRect();
         targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
         targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -339,20 +391,37 @@
         targetX = 0;
         targetY = 0;
       };
-      const onMotionChange = () => syncLoop();
+      const onMotionChange = () => {
+        if (motionQuery.matches) {
+          targetX = 0;
+          targetY = 0;
+          pointerX = 0;
+          pointerY = 0;
+          scrollProgress = scrollTarget;
+        } else {
+          updateScrollTarget();
+        }
+        syncLoop();
+      };
 
+      updateScrollTarget();
       resize();
-      if (!reduceMotion && finePointer) {
+      if (finePointer) {
         host.addEventListener("pointermove", onPointerMove, { passive: true });
         host.addEventListener("pointerleave", onPointerLeave, { passive: true });
       }
-      if ("ResizeObserver" in window) new ResizeObserver(resize).observe(host);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(host);
+      }
       else window.addEventListener("resize", resize, { passive: true });
       if ("IntersectionObserver" in window) {
-        new IntersectionObserver((entries) => {
+        visibilityObserver = new IntersectionObserver((entries) => {
           visible = Boolean(entries[0]?.isIntersecting);
           syncLoop();
-        }, { threshold: 0.01 }).observe(host);
+        }, { threshold: 0.01 });
+        visibilityObserver.observe(host);
       }
       document.addEventListener("visibilitychange", syncLoop);
       motionQuery.addEventListener?.("change", onMotionChange);
@@ -360,8 +429,13 @@
 
       window.addEventListener("pagehide", () => {
         renderer.setAnimationLoop(null);
+        if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
         host.removeEventListener("pointermove", onPointerMove);
         host.removeEventListener("pointerleave", onPointerLeave);
+        window.removeEventListener("scroll", onScroll);
+        resizeObserver?.disconnect();
+        visibilityObserver?.disconnect();
+        if (!("ResizeObserver" in window)) window.removeEventListener("resize", resize);
         document.removeEventListener("visibilitychange", syncLoop);
         motionQuery.removeEventListener?.("change", onMotionChange);
         scene.traverse((object) => {

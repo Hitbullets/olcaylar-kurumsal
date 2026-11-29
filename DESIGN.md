@@ -36,3 +36,18 @@ Grafit yüzeyler, amber vurgular, yerel tipografi ve Olcaylar'ın gerçek atöly
 ## İçerik sınırları
 
 Yalnız doğrulanmış adres, telefon, çalışma saatleri ve altı hizmet adı kullanılır. Doğrulanmamış fiyat, yorum, garanti, teknik ölçüm, sertifika, ekipman veya onarım sonucu iddiası eklenmez. Üç boyutlu sahne konsept anlatımıdır; gerçek atölye fotoğrafının yerine geçmez.
+
+## İçerik dili
+
+- Başlıklar hizmeti ve konumu açıkça söyler; düğmeler kullanıcıya bir sonraki adımı belirtir.
+- Fiyatın araç fiziki olarak incelendikten sonra netleştiği sade bir dille anlatılır.
+- Gerçek atölye fotoğrafları ile 3D konsept görseli ayrı etiketlenir.
+- Metinlerde yalnızca Olcaylar için doğrulanmış hizmetler, iletişim bilgileri, adres ve saatler kullanılır.
+
+## Three.js hareket düzeni
+
+- Araç formu, ışık kaydırması, yörünge halkaları ve kamera aynı tek render döngüsünde akar.
+- Sayfa kaydırması kamera mesafesini ve araç açısını yumuşakça etkiler; ince fare hareketi sahneye küçük bir paralaks ekler.
+- Mobilde daha düşük piksel yoğunluğu ve daha az yüzey geometrisi kullanılır.
+- Sahne ekrandan çıkınca veya sekme gizlenince render durur; hareket azaltma tercihi tek kare gösterir.
+- Dışarıdan video veya ikinci bir animasyon döngüsü eklenmez.
