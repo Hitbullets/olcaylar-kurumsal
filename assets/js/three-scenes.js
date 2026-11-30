@@ -35,10 +35,11 @@
 
       const scene = new THREE.Scene();
       const isVehicle = sceneKind === "vehicle";
+      const isOrbital = sceneKind === "orbital";
       const mobileViewport = window.matchMedia("(max-width: 760px)").matches;
       const baseCameraY = isVehicle ? 0.95 : 0.1;
-      const baseCameraZ = isVehicle ? 8.2 : 4.35;
-      const camera = new THREE.PerspectiveCamera(isVehicle ? 34 : 40, 1, 0.1, 60);
+      const baseCameraZ = isVehicle ? 8.2 : isOrbital ? 5.15 : 4.35;
+      const camera = new THREE.PerspectiveCamera(isVehicle ? 34 : isOrbital ? 38 : 40, 1, 0.1, 60);
       camera.position.set(0, baseCameraY, baseCameraZ);
       camera.lookAt(0, 0, 0);
 
@@ -56,6 +57,7 @@
       const focus = new THREE.Group();
       scene.add(focus);
       const movingParts = [];
+      let monogram = null;
       let waveGeometry = null;
       let waveBase = null;
 
@@ -231,13 +233,61 @@
         return surface;
       };
 
+      const addOrbitalMonogram = () => {
+        const lens = new THREE.Group();
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.72, 0.072, 14, 120),
+          new THREE.MeshPhysicalMaterial({
+            color: 0xffbd00,
+            metalness: 0.68,
+            roughness: 0.22,
+            clearcoat: 0.94,
+            clearcoatRoughness: 0.13,
+            emissive: 0x3b2900,
+            emissiveIntensity: 0.22
+          })
+        );
+        lens.add(ring);
+
+        const innerRail = new THREE.Mesh(
+          new THREE.TorusGeometry(0.53, 0.012, 8, 112),
+          new THREE.MeshStandardMaterial({
+            color: 0xe8e5df,
+            metalness: 0.82,
+            roughness: 0.26,
+            transparent: true,
+            opacity: 0.52
+          })
+        );
+        innerRail.rotation.set(0.28, -0.18, 0.12);
+        innerRail.position.z = -0.035;
+        lens.add(innerRail);
+
+        const core = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 20, 16),
+          new THREE.MeshStandardMaterial({
+            color: 0xffd263,
+            emissive: 0x6e4a00,
+            emissiveIntensity: 0.55,
+            metalness: 0.52,
+            roughness: 0.28
+          })
+        );
+        core.position.set(0, 0, 0.08);
+        lens.add(core);
+        lens.rotation.set(0.22, -0.12, -0.1);
+        focus.add(lens);
+        return lens;
+      };
+
       let vehicle = null;
       let surface = null;
       if (isVehicle) vehicle = addVehicle();
+      else if (isOrbital) monogram = addOrbitalMonogram();
       else surface = addSurface();
 
       const orbitGroup = new THREE.Group();
-      const orbitRadius = isVehicle ? 2.45 : 1.72;
+      const orbitRadius = isVehicle ? 2.45 : isOrbital ? 1.48 : 1.72;
       const orbitSpecs = [
         { color: 0xffbd00, opacity: 0.56, rotation: [isVehicle ? 1.16 : 0.88, 0.14, -0.24], scale: 1 },
         { color: 0xf3f2ee, opacity: 0.27, rotation: [0.48, -0.54, 0.62], scale: 0.84 },
@@ -255,7 +305,7 @@
       });
       scene.add(orbitGroup);
 
-      const particleCount = isVehicle ? (mobileViewport ? 24 : 40) : (mobileViewport ? 18 : 28);
+      const particleCount = isVehicle ? (mobileViewport ? 24 : 40) : isOrbital ? (mobileViewport ? 12 : 20) : (mobileViewport ? 18 : 28);
       const particlePositions = new Float32Array(particleCount * 3);
       const particleGeometry = new THREE.BufferGeometry();
       particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
@@ -263,7 +313,7 @@
         particleGeometry,
         new THREE.PointsMaterial({
           color: 0xffc63a,
-          size: isVehicle ? 0.025 : 0.018,
+          size: isVehicle ? 0.025 : isOrbital ? 0.016 : 0.018,
           transparent: true,
           opacity: 0.72,
           sizeAttenuation: true,
@@ -322,6 +372,13 @@
           vehicle.position.x = scrollArc * 0.08;
           vehicle.position.y = Math.sin(elapsed * 0.62) * 0.035 + scrollArc * 0.035;
         }
+        if (monogram) {
+          monogram.rotation.y = -0.12 + Math.sin(elapsed * 0.24) * 0.16 + pointerX * 0.08 + (scrollProgress - 0.5) * 0.12;
+          monogram.rotation.x = 0.22 + pointerY * 0.065 + Math.sin(elapsed * 0.18) * 0.045;
+          monogram.rotation.z = -0.1 + Math.cos(elapsed * 0.16) * 0.035;
+          monogram.position.x = scrollArc * 0.055;
+          monogram.position.y = Math.sin(elapsed * 0.54) * 0.04 + scrollArc * 0.025;
+        }
         if (surface && waveGeometry && waveBase) {
           const position = waveGeometry.attributes.position;
           for (let i = 0; i < position.count; i += 1) {
@@ -340,7 +397,7 @@
         }
 
         orbitGroup.rotation.y = Math.sin(elapsed * 0.16) * 0.045 + (scrollProgress - 0.5) * 0.08;
-        orbitGroup.rotation.z = elapsed * (isVehicle ? 0.035 : 0.045);
+        orbitGroup.rotation.z = elapsed * (isVehicle ? 0.035 : isOrbital ? 0.065 : 0.045);
         if (orbits[1]) orbits[1].rotation.z = 0.62 + Math.sin(elapsed * 0.18) * 0.06;
         if (orbits[2]) orbits[2].rotation.x = -0.72 + Math.cos(elapsed * 0.14) * 0.055;
         const lightSweep = elapsed * 0.24 + scrollProgress * Math.PI * 1.4;
@@ -352,16 +409,16 @@
         const points = particles.geometry.attributes.position;
         for (let i = 0; i < particleCount; i += 1) {
           const angle = (Math.PI * 2 * i) / particleCount + elapsed * 0.09;
-          const radius = isVehicle ? 2.55 : 1.85;
+          const radius = isVehicle ? 2.55 : isOrbital ? 1.72 : 1.85;
           points.array[i * 3] = Math.cos(angle) * radius;
-          points.array[i * 3 + 1] = Math.sin(angle * 1.3 + elapsed * 0.12) * (isVehicle ? 0.92 : 0.58);
+          points.array[i * 3 + 1] = Math.sin(angle * 1.3 + elapsed * 0.12) * (isVehicle ? 0.92 : isOrbital ? 0.7 : 0.58);
           points.array[i * 3 + 2] = Math.sin(angle * 2) * 0.3;
         }
         points.needsUpdate = true;
 
         const cameraEase = 1 - Math.exp(-delta * 2.4);
-        const cameraDrift = Math.sin(elapsed * 0.11) * (isVehicle ? 0.22 : 0.1);
-        const cameraX = pointerX * 0.22 + cameraDrift + (scrollProgress - 0.5) * (isVehicle ? 0.34 : 0.16);
+        const cameraDrift = Math.sin(elapsed * 0.11) * (isVehicle ? 0.22 : isOrbital ? 0.13 : 0.1);
+        const cameraX = pointerX * 0.22 + cameraDrift + (scrollProgress - 0.5) * (isVehicle ? 0.34 : isOrbital ? 0.2 : 0.16);
         const cameraY = baseCameraY + pointerY * 0.12 + scrollArc * 0.1 + Math.sin(elapsed * 0.14) * 0.06;
         const cameraZ = baseCameraZ - scrollArc * (isVehicle ? 0.28 : 0.14) + Math.cos(elapsed * 0.1) * 0.08;
         camera.position.x += (cameraX - camera.position.x) * cameraEase;

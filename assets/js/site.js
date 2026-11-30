@@ -67,7 +67,7 @@
         const bounds = stage.getBoundingClientRect();
         const x = (event.clientX - bounds.left) / bounds.width - 0.5;
         const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-        stage.style.setProperty("--tilt-x", `${(x * 4.5).toFixed(2)}deg`);
+        stage.style.setProperty("--tilt-x", `${(x * 3.8).toFixed(2)}deg`);
         stage.style.setProperty("--tilt-y", `${(y * -3.2).toFixed(2)}deg`);
       });
     });
