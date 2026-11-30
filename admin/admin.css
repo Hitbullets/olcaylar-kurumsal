@@ -18,3 +18,5 @@
 .bootstrap-setup[hidden]{display:none}
 .bootstrap-setup h3{margin:10px 0 7px;font-size:1.25rem;font-weight:550;letter-spacing:-.025em}
 .bootstrap-note{margin:0 0 17px;color:var(--muted);font-size:.82rem;line-height:1.6}
+
+.validation-error{display:block;margin-top:6px;color:#ff9b86;font-size:.75rem;line-height:1.4}.auth-card input[aria-invalid=true],.content-form input[aria-invalid=true],.content-form textarea[aria-invalid=true],.edit-dialog input[aria-invalid=true],.edit-dialog textarea[aria-invalid=true]{border-color:#ff8068;box-shadow:0 0 0 1px rgba(255,128,104,.18)}.content-form textarea,.edit-dialog textarea{resize:none}

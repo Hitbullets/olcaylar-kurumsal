@@ -1,5 +1,24 @@
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("textarea[data-autogrow]").forEach((field) => {
+    const resize = () => { field.style.height = "auto"; field.style.height = `${field.scrollHeight}px`; };
+    field.addEventListener("input", resize);
+    resize();
+  });
+  const serviceDetails = [...document.querySelectorAll("details.service-detail")];
+  serviceDetails.forEach((item) => {
+    item.addEventListener("toggle", () => {
+      if (!item.open) return;
+      serviceDetails.forEach((other) => { if (other !== item) other.open = false; });
+    });
+  });
+  if (serviceDetails.length && window.location.hash) {
+    const targetId = window.location.hash.slice(1);
+    const target = serviceDetails.find((item) => item.id === targetId);
+    if (target) {
+      serviceDetails.forEach((item) => { item.open = item === target; });
+    }
+  }
   const menuButton = document.querySelector("[data-menu-open]");
   const drawer = document.querySelector("[data-mobile-drawer]");
   const closeButtons = document.querySelectorAll("[data-menu-close]");

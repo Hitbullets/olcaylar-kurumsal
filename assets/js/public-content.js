@@ -44,6 +44,8 @@
     const heroValues = document.querySelectorAll(".hero-meta dd");
     if (heroValues[1] && days) heroValues[1].textContent = days;
     if (heroValues[2] && times) heroValues[2].textContent = times;
+    document.querySelectorAll('[data-site-setting="days"]').forEach((node) => { node.textContent = days || hours; });
+    document.querySelectorAll('[data-site-setting="time"]').forEach((node) => { node.textContent = times || ""; });
   }
 
   function updateSettings(settings) {
@@ -78,7 +80,7 @@
       node = document.createElement("span");
       node.className = "service-public-price";
       node.dataset.servicePrice = "";
-      const title = container.querySelector("h3, h2");
+      const title = container.querySelector("h3, h2, [role='heading']");
       if (container.classList.contains("service-detail")) container.querySelector(".service-detail-head")?.after(node);
       else if (title) title.after(node);
       else container.append(node);
@@ -90,9 +92,9 @@
     const byId = new Map(services.map((service) => [service.id, service]));
     document.querySelectorAll("[data-service-id]").forEach((item) => {
       const service = byId.get(item.dataset.serviceId);
-      if (!service) { item.hidden = true; return; }
+      if (!service || service.is_active === false) { item.hidden = true; return; }
       item.hidden = false;
-      const title = item.querySelector("h2, h3");
+      const title = item.querySelector("h2, h3, [role='heading']");
       if (title) title.textContent = service.title;
       const description = item.querySelector("[data-service-description]") || (item.classList.contains("service-detail") ? item.querySelector("p") : null);
       if (description && service.description) description.textContent = service.description;

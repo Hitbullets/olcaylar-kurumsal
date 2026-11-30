@@ -39,6 +39,70 @@
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3400);
   };
+  const validationMessageFor = (field) => {
+    if (field.validity.valueMissing) return "Bu alanı doldurun.";
+    if (field.validity.typeMismatch) return "Geçerli bir e-posta adresi girin.";
+    if (field.validity.tooShort) return `En az ${field.minLength} karakter girin.`;
+    if (field.validity.rangeUnderflow) return `En az ${field.min} değerini girin.`;
+    if (field.validity.stepMismatch) return "Geçerli bir değer girin.";
+    return "Girdiğinizi kontrol edin.";
+  };
+  const clearFieldError = (field) => {
+    const id = field.dataset.errorId;
+    if (id) document.getElementById(id)?.remove();
+    field.removeAttribute("aria-invalid");
+    if (id) {
+      const describedBy = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id);
+      if (describedBy.length) field.setAttribute("aria-describedby", describedBy.join(" "));
+      else field.removeAttribute("aria-describedby");
+      delete field.dataset.errorId;
+    }
+  };
+  const showFieldError = (field, message) => {
+    clearFieldError(field);
+    const error = document.createElement("span");
+    const id = `field-error-${Math.random().toString(36).slice(2, 10)}`;
+    error.id = id;
+    error.className = "validation-error";
+    error.setAttribute("role", "alert");
+    error.textContent = message;
+    field.insertAdjacentElement("afterend", error);
+    field.dataset.errorId = id;
+    field.setAttribute("aria-invalid", "true");
+    const describedBy = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    field.setAttribute("aria-describedby", [...describedBy, id].join(" "));
+  };
+  const validateForm = (form) => {
+    let firstInvalid = null;
+    Array.from(form.elements).forEach((field) => {
+      if (!field.willValidate) return;
+      clearFieldError(field);
+      if (field.validity.valid) return;
+      showFieldError(field, validationMessageFor(field));
+      firstInvalid ||= field;
+    });
+    firstInvalid?.focus();
+    return !firstInvalid;
+  };
+  const installFormValidation = (form) => {
+    form?.querySelectorAll("input, textarea, select").forEach((field) => {
+      field.addEventListener("input", () => {
+        if (field.dataset.errorId && field.validity.valid) clearFieldError(field);
+      });
+      field.addEventListener("change", () => {
+        if (field.dataset.errorId && field.validity.valid) clearFieldError(field);
+      });
+    });
+  };
+  const installTextareaGrowth = (root = document) => {
+    root.querySelectorAll("textarea[data-autogrow]").forEach((field) => {
+      const resize = () => { field.style.height = "auto"; field.style.height = `${field.scrollHeight}px`; };
+      field.addEventListener("input", resize);
+      resize();
+    });
+  };
+  document.querySelectorAll("form[novalidate]").forEach(installFormValidation);
+  installTextareaGrowth();
   const money = (value) => {
     if (value === "" || value === null || value === undefined || !Number.isFinite(Number(value))) return "Fiyat eklenmedi";
     return new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", maximumFractionDigits: 0 }).format(Number(value));
@@ -200,6 +264,7 @@
   });
   serviceForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!validateForm(serviceForm)) return;
     const formData = new FormData(serviceForm);
     const item = state.services.find((service) => service.id === formData.get("id"));
     if (!item) return;
@@ -235,6 +300,7 @@
     Object.entries(state.content).forEach(([key, value]) => { if (contentForm.elements[key]) contentForm.elements[key].value = value || ""; });
     contentForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (!validateForm(contentForm)) return;
       const values = Object.fromEntries(new FormData(contentForm).entries());
       if (liveMode) {
         if (!client) { showToast("Canlı yönetim bağlantısı hazır değil. Hiçbir değişiklik kaydedilmedi."); return; }
@@ -373,9 +439,9 @@
     event.preventDefault();
     const message = document.querySelector("#auth-message");
     const setMessage = (text) => { if (message) message.textContent = text; };
+    if (!validateForm(loginForm)) return;
     if (!liveMode) { setMessage("Canlı giriş henüz yapılandırılmadı. Bu ekran yalnızca panel önizlemesidir."); return; }
     if (!client) { setMessage("Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin."); return; }
-    if (!loginForm.reportValidity()) return;
     const email = String(loginForm.elements.email.value || "").trim();
     const password = String(loginForm.elements.password.value || "");
     const submitButton = loginForm.querySelector("button[type='submit']");
@@ -401,11 +467,11 @@
     const message = document.querySelector("#bootstrap-message");
     const setMessage = (text) => { if (message) message.textContent = text; };
     if (!liveMode || !client || !bootstrapReady) { setMessage("İlk yönetici kurulumu şu anda kullanılamıyor."); return; }
-    if (!bootstrapForm.reportValidity()) return;
+    if (!validateForm(bootstrapForm)) return;
     const email = String(bootstrapForm.elements.email.value || "").trim();
     const password = String(bootstrapForm.elements.password.value || "");
     const passwordConfirm = String(bootstrapForm.elements.passwordConfirm.value || "");
-    if (password !== passwordConfirm) { setMessage("Şifre alanları eşleşmiyor."); return; }
+    if (password !== passwordConfirm) { showFieldError(bootstrapForm.elements.passwordConfirm, "Şifre alanları eşleşmiyor."); bootstrapForm.elements.passwordConfirm.focus(); return; }
     const submitButton = bootstrapForm.querySelector("button[type='submit']");
     if (submitButton) submitButton.disabled = true;
     setMessage("E-posta doğrulaması başlatılıyor…");
