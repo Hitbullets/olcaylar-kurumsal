@@ -78,7 +78,7 @@
     if (message) message.textContent = "Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.";
   }
 
-  let state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {} };
+  let state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {}, imagePaths: {} };
   if (!liveMode) {
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -86,6 +86,7 @@
         state.services = baseServices.map((item) => ({ ...item, ...(stored.services || []).find((saved) => saved.id === item.id) }));
         state.content = { ...baseContent, ...(stored.content || {}) };
         state.images = stored.images || {};
+        state.imagePaths = {};
       }
     } catch (_) { /* Keep safe defaults if local storage is unavailable. */ }
   }
@@ -125,8 +126,12 @@
       price: item.price_amount ?? "", visible: item.is_active
     }));
     state.images = {};
+    state.imagePaths = {};
     (mediaResult.data || []).forEach((item) => {
-      if (item.image_path) state.images[item.id] = backend.publicMediaUrl(client, item.image_path);
+      if (item.image_path) {
+        state.imagePaths[item.id] = item.image_path;
+        state.images[item.id] = backend.publicMediaUrl(client, item.image_path);
+      }
     });
   }
 
@@ -261,22 +266,39 @@
       input.addEventListener("change", async () => {
         const file = input.files && input.files[0];
         if (!file) return;
+        button.disabled = true;
+        input.disabled = true;
+        showToast("Görsel hazırlanıyor ve yükleniyor…");
         try {
           const blob = await compressImage(file);
           if (liveMode) {
             if (!client) { showToast("Canlı yönetim bağlantısı hazır değil. Görsel yüklenmedi."); return; }
             if (!liveContentLoaded) { showToast("Canlı içerik henüz yüklenmedi. Görsel yüklenmedi."); return; }
-            const path = `${media.id}/image.jpg`;
-            const { error: uploadError } = await client.storage.from("site-media").upload(path, blob, { upsert: true, contentType: "image/jpeg", cacheControl: "3600" });
+            const storage = client.storage.from("site-media");
+            const token = window.crypto?.randomUUID?.() || Math.random().toString(36).slice(2);
+            const path = `${media.id}/${Date.now()}-${token}.jpg`;
+            const { error: uploadError } = await storage.upload(path, blob, { contentType: "image/jpeg", cacheControl: "3600" });
             if (uploadError) { showToast("Görsel yüklenemedi. Depolama yetkisini kontrol edin."); return; }
             const { error: updateError } = await client.from("site_media").update({ image_path: path }).eq("id", media.id);
-            if (updateError) { showToast("Görsel kaydı güncellenemedi."); return; }
+            if (updateError) {
+              await storage.remove([path]).catch(() => {});
+              showToast("Görsel kaydı güncellenemedi."); return;
+            }
+            const previousPath = state.imagePaths[media.id];
+            state.imagePaths[media.id] = path;
             const url = backend.publicMediaUrl(client, path);
-            state.images[media.id] = url; img.src = url; showToast("Görsel canlı site galerisine kaydedildi."); return;
+            state.images[media.id] = url; img.src = url;
+            showToast("Görsel canlı site galerisine kaydedildi.");
+            if (previousPath && previousPath !== path) {
+              const { error: cleanupError } = await storage.remove([previousPath]);
+              if (cleanupError) console.warn("Olcaylar replaced image cleanup failed", cleanupError);
+            }
+            return;
           }
           state.images[media.id] = await blobToDataUrl(blob);
           if (saveDemo()) { img.src = state.images[media.id]; showToast("Görsel taslağı bu tarayıcıya kaydedildi."); }
         } catch (_) { showToast("Görsel işlenemedi. JPG, PNG veya WebP dosyası seçin."); }
+        finally { button.disabled = false; input.disabled = false; input.value = ""; }
       });
       info.append(name, button, input); card.append(thumb, info); mediaGrid.append(card);
     });
@@ -327,7 +349,7 @@
   document.querySelector("#reset-demo")?.addEventListener("click", () => {
     if (liveMode) return;
     try { localStorage.removeItem(storageKey); } catch (_) { /* No persistent demo data to clear. */ }
-    state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {} };
+    state = { services: baseServices.map((item) => ({ ...item })), content: { ...baseContent }, images: {}, imagePaths: {} };
     contentForm?.reset();
     if (contentForm) Object.entries(baseContent).forEach(([key, value]) => { if (contentForm.elements[key]) contentForm.elements[key].value = value; });
     renderServices();
@@ -337,23 +359,74 @@
   renderServices();
 
   const loginForm = document.querySelector("#login-form");
+  const bootstrapCard = document.querySelector("#bootstrap-setup");
+  const bootstrapForm = document.querySelector("#bootstrap-form");
+  let bootstrapReady = false;
+  if (loginForm && liveMode && client) {
+    try {
+      const { data, error } = await client.from("admin_bootstrap_status").select("is_open").eq("id", 1).maybeSingle();
+      bootstrapReady = !error && data?.is_open === true;
+    } catch (_) { bootstrapReady = false; }
+    if (bootstrapCard) bootstrapCard.hidden = !bootstrapReady;
+  }
   loginForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.querySelector("#auth-message");
     const setMessage = (text) => { if (message) message.textContent = text; };
     if (!liveMode) { setMessage("Canlı giriş henüz yapılandırılmadı. Bu ekran yalnızca panel önizlemesidir."); return; }
     if (!client) { setMessage("Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin."); return; }
+    if (!loginForm.reportValidity()) return;
     const email = String(loginForm.elements.email.value || "").trim();
     const password = String(loginForm.elements.password.value || "");
+    const submitButton = loginForm.querySelector("button[type='submit']");
+    if (submitButton) submitButton.disabled = true;
     setMessage("Güvenli oturum açılıyor…");
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error || !data.user) { setMessage("Giriş başarısız. E-posta ve şifreyi kontrol edin."); return; }
-    if (data.user.app_metadata?.role !== "admin") {
-      await client.auth.signOut();
-      setMessage("Bu hesap için yönetici erişimi tanımlı değil.");
+    try {
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
+      if (error || !data.user) { setMessage("Giriş başarısız. E-posta ve şifreyi kontrol edin."); return; }
+      if (data.user.app_metadata?.role !== "admin") {
+        await client.auth.signOut();
+        setMessage("Bu hesap için yönetici erişimi tanımlı değil.");
+        return;
+      }
+      location.assign("panel.html");
+    } catch (_) {
+      setMessage("Giriş hizmetine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.");
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+  bootstrapForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.querySelector("#bootstrap-message");
+    const setMessage = (text) => { if (message) message.textContent = text; };
+    if (!liveMode || !client || !bootstrapReady) { setMessage("İlk yönetici kurulumu şu anda kullanılamıyor."); return; }
+    if (!bootstrapForm.reportValidity()) return;
+    const email = String(bootstrapForm.elements.email.value || "").trim();
+    const password = String(bootstrapForm.elements.password.value || "");
+    const passwordConfirm = String(bootstrapForm.elements.passwordConfirm.value || "");
+    if (password !== passwordConfirm) { setMessage("Şifre alanları eşleşmiyor."); return; }
+    const submitButton = bootstrapForm.querySelector("button[type='submit']");
+    if (submitButton) submitButton.disabled = true;
+    setMessage("E-posta doğrulaması başlatılıyor…");
+    let result;
+    try {
+      result = await client.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: new URL("./index.html", window.location.href).href }
+      });
+    } catch (_) { result = { data: null, error: true }; }
+    if (result.error || !result.data?.user) {
+      if (submitButton) submitButton.disabled = false;
+      setMessage("Kayıt başlatılamadı. Yetkili e-posta adresini ve Auth yönlendirme ayarını kontrol edin.");
       return;
     }
-    location.assign("panel.html");
+    if (result.data.user.app_metadata?.role === "admin" && result.data.session) {
+      location.assign("panel.html");
+      return;
+    }
+    setMessage("Doğrulama bağlantısı gönderildiyse yetkili e-posta kutusunu kontrol edin. Bağlantıyı açtıktan sonra yönetici hesabınızla giriş yapabilirsiniz.");
   });
   if (loginForm && liveMode) {
     if (location.search.includes("access=denied")) document.querySelector("#auth-message").textContent = "Yönetici erişimi bulunamadı. Bu panel yalnızca yetkili hesaplara açıktır.";

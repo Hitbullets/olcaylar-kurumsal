@@ -1,23 +1,25 @@
 # Olcaylar Kurumsal Web Sitesi
 
-Olcaylar Kaporta ve Boya Servisi için Türkçe, beş sayfalı kurumsal web sitesi arayüzü.
+Olcaylar Kaporta ve Boya Servisi için Türkçe, beş sayfalı ve mobil uyumlu kurumsal web sitesi. Three.js ile hazırlanan sahneler gerçek atölye fotoğraflarından ayrı bir konsept katmanı olarak çalışır.
 
 ## Sayfalar
 
 - `index.html` — ana sayfa
-- `hizmetler.html` — hizmet listesi ve bilgi bağlantıları
-- `hakkimizda.html` — işletme ve hizmet kapsamı
-- `atolye.html` — sağlanan gerçek atölye fotoğrafları
+- `hizmetler.html` — hizmetler ve iletişim bağlantıları
+- `hakkimizda.html` — işletme tanıtımı
+- `atolye.html` — Olcaylar'ın sağladığı gerçek atölye fotoğrafları
 - `iletisim.html` — telefon, WhatsApp, adres ve çalışma saatleri
 
 ## Yerel önizleme
 
 Bu klasörde bir terminal açıp `python -m http.server 4173` komutunu çalıştırın. Ardından `http://localhost:4173` adresini açın.
 
-## İçerik kaynağı
-
-Telefon, adres, çalışma saatleri ve altı hizmet başlığı proje kaynaklarındaki işletme kartı ve kullanıcı tarafından verilen bilgilerle sınırlıdır. Fiyat, garanti, yorum, sertifika, teknik ölçüm ve atölye ekipmanı iddiaları eklenmemiştir. Görseller Olcaylar'ın sağladığı atölye fotoğraflarıdır.
-
 ## Yönetici paneli
 
-Sitede yetkili yönetici paneli bağlantısı tasarım kapsamındadır. Güvenli oturum açma, içerik kaydı ve görsel yükleme için Supabase projesi ile yetkili yönetici hesabı gerekir. Bu klasörde Supabase proje URL'si veya anahtarı bulunmadığından canlı panel bağlantısı tamamlanmış sayılmaz.
+`admin/index.html` adresindeki yetkili giriş ekranı Supabase Auth ile çalışır. Yetkili panel; site metinlerini, hizmet açıklamalarını ve fiyatlarını, görünürlük durumunu ve atölye görsellerini düzenler. İçerik değişiklikleri `site_settings`, `services` ve `site_media` tablolarına kaydedilir; fotoğraflar `site-media` deposunda saklanır.
+
+İlk yetkili hesap henüz oluşturulmadı. Dağıtım tamamlanınca özel kurulum tablosunda tanımlı e-posta adresinin sahibi panelden kendi şifresini belirleyip e-posta doğrulamasını tamamlar. Kurulum ve güvenlik notları için `ADMIN-SETUP.md` dosyasına bakın.
+
+## İçerik sınırları
+
+Telefon, adres, çalışma saatleri ve hizmet başlıkları doğrulanmış bilgilere dayanır. Fiyatlar araç incelenmeden sabitlenmez. Doğrulanmamış yorum, garanti, sertifika, teknik ölçüm veya onarım sonucu iddiası eklenmez.

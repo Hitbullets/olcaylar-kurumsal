@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#090a0b" />
     <title>Yönetim Paneli Taslağı | Olcaylar</title>
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css?v=20261128-1" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css?v=20261130-3" />
   </head>
   <body class="admin-page">
     <a class="skip-link" href="#admin-main">İçeriğe geç</a>
@@ -66,8 +66,8 @@
     </div>
     <dialog class="edit-dialog" id="service-dialog" aria-labelledby="dialog-title"><form id="service-form" method="dialog"><div class="dialog-heading"><div><p class="micro-label">HİZMET DÜZENLE</p><h2 id="dialog-title">Hizmet</h2></div><button class="icon-button" type="button" id="close-dialog" aria-label="Pencereyi kapat">×</button></div><input type="hidden" name="id" /><label>Hizmet adı<input name="name" maxlength="90" required /></label><label>Hizmet açıklaması<textarea name="description" rows="3" maxlength="320" required></textarea><small>En fazla 320 karakter</small></label><label>Fiyat (TL)<input name="price" type="number" min="0" step="50" inputmode="decimal" placeholder="Fiyat gösterilmeyecek" /><small>Boş bırakılırsa sitede fiyat sorulması için iletişim bağlantısı gösterilir.</small></label><label class="toggle-field"><input name="visible" type="checkbox" /><span><strong>Sitede göster</strong><small>Kapalıysa hizmet listesinde görünmez.</small></span></label><div class="dialog-actions"><button class="admin-button secondary-button" type="button" id="cancel-dialog">Vazgeç</button><button class="admin-button primary-button" type="submit">Taslağı kaydet <span aria-hidden="true">✓</span></button></div></form></dialog>
     <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
-    <script src="../assets/js/supabase-config.js?v=20261128-1" defer></script>
-    <script src="../assets/js/supabase-client.js?v=20261128-1" defer></script>
-    <script src="admin.js?v=20261128-1" defer></script>
+    <script src="../assets/js/supabase-config.js?v=20261130-3" defer></script>
+    <script src="../assets/js/supabase-client.js?v=20261130-3" defer></script>
+    <script src="admin.js?v=20261130-3" defer></script>
   </body>
 </html>

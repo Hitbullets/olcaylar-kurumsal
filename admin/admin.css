@@ -13,3 +13,8 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 @media(max-width:920px){.admin-layout{grid-template-columns:minmax(0,1fr);width:100%}.admin-sidebar,.admin-nav,.admin-main{min-width:0;max-width:100%}.admin-nav{width:100%}}
+/* One-time first-admin setup, revealed only while the database status view is open. */
+.bootstrap-setup{margin-top:30px;padding-top:24px;border-top:1px solid var(--line-soft)}
+.bootstrap-setup[hidden]{display:none}
+.bootstrap-setup h3{margin:10px 0 7px;font-size:1.25rem;font-weight:550;letter-spacing:-.025em}
+.bootstrap-note{margin:0 0 17px;color:var(--muted);font-size:.82rem;line-height:1.6}

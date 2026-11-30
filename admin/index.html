@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#090a0b" />
     <title>Yönetici Girişi | Olcaylar</title>
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css?v=20261128-1" />
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" /><link rel="stylesheet" href="admin.css?v=20261130-3" />
   </head>
   <body class="auth-page">
     <main class="auth-layout">
@@ -16,14 +16,26 @@
             <button class="admin-button primary-button" type="submit">Giriş yap <span aria-hidden="true">↗</span></button>
             <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
           </form>
+          <section class="bootstrap-setup" id="bootstrap-setup" aria-labelledby="bootstrap-title" hidden>
+            <p class="micro-label">İLK KURULUM</p>
+            <h3 id="bootstrap-title">Yönetici hesabınızı oluşturun.</h3>
+            <p class="bootstrap-note">İşletme için tanımlanmış e-posta adresini kullanın. Yönetici erişimi, e-posta doğrulamasından sonra etkinleşir.</p>
+            <form id="bootstrap-form" novalidate>
+              <label for="bootstrap-email">Yetkili e-posta adresi</label><input id="bootstrap-email" name="email" type="email" autocomplete="email" placeholder="İşletme e-posta adresi" required />
+              <label for="bootstrap-password">Yeni şifre</label><input id="bootstrap-password" name="password" type="password" autocomplete="new-password" minlength="12" placeholder="En az 12 karakter" required />
+              <label for="bootstrap-password-confirm">Yeni şifreyi tekrar girin</label><input id="bootstrap-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="12" placeholder="Şifreyi tekrar girin" required />
+              <button class="admin-button primary-button" type="submit">Doğrulama bağlantısı iste <span aria-hidden="true">↗</span></button>
+              <p class="auth-message" id="bootstrap-message" role="status" aria-live="polite"></p>
+            </form>
+          </section>
           <div class="auth-help"><span>Şifre erişimi için işletme yöneticisiyle iletişime geçin.</span><span>Hesap erişimi işletme yetkilisi tarafından tanımlanır.</span></div>
           <div class="demo-callout"><span class="demo-badge">KONSEPT ÖNİZLEMESİ</span><p>Bu taslakta gerçek kullanıcı doğrulaması bağlı değil. Panel ekranını incelemek için demo görünümünü açın.</p><a href="panel.html">Yönetim paneli taslağını görüntüle <span aria-hidden="true">→</span></a></div>
         </div>
         <a class="back-to-site" href="../index.html">← Site önizlemesine dön</a>
       </section>
     </main>
-    <script src="../assets/js/supabase-config.js?v=20261128-1" defer></script>
-    <script src="../assets/js/supabase-client.js?v=20261128-1" defer></script>
-    <script src="admin.js?v=20261128-1" defer></script>
+    <script src="../assets/js/supabase-config.js?v=20261130-3" defer></script>
+    <script src="../assets/js/supabase-client.js?v=20261130-3" defer></script>
+    <script src="admin.js?v=20261130-3" defer></script>
   </body>
 </html>
