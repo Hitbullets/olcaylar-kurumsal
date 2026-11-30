@@ -3,6 +3,8 @@
   const backend = window.OlcaylarBackend;
   const liveMode = Boolean(backend?.configured());
   const isPanel = document.body.classList.contains("admin-page");
+  const demoCallout = document.querySelector(".demo-callout");
+  if (demoCallout) demoCallout.hidden = liveMode;
   if (liveMode && isPanel) document.documentElement.style.visibility = "hidden";
 
   const baseServices = [
