@@ -337,7 +337,14 @@
       const clamp01 = (value) => Math.min(1, Math.max(0, value));
       const updateScrollTarget = () => {
         const rect = host.getBoundingClientRect();
-        scrollTarget = clamp01((window.innerHeight - rect.top) / Math.max(1, window.innerHeight + rect.height));
+        if (isVehicle) {
+          const documentTop = rect.top + window.scrollY;
+          const start = Math.max(0, documentTop - window.innerHeight * 0.58);
+          const end = Math.max(start + 1, documentTop + rect.height * 0.78);
+          scrollTarget = clamp01((window.scrollY - start) / (end - start));
+        } else {
+          scrollTarget = clamp01((window.innerHeight - rect.top) / Math.max(1, window.innerHeight + rect.height));
+        }
       };
       const onScroll = () => {
         if (scrollFrame) return;
@@ -366,7 +373,7 @@
         pointerY += (targetY - pointerY) * frameEase;
 
         if (vehicle) {
-          vehicle.rotation.y = 0.04 + Math.sin(elapsed * 0.3) * 0.13 + (scrollProgress - 0.5) * 0.24 + pointerX * 0.1;
+          vehicle.rotation.y = 0.04 + Math.sin(elapsed * 0.3) * 0.13 + scrollProgress * Math.PI * 2 + pointerX * Math.PI;
           vehicle.rotation.x = -0.035 + pointerY * 0.065;
           vehicle.rotation.z = (scrollProgress - 0.5) * 0.035;
           vehicle.position.x = scrollArc * 0.08;

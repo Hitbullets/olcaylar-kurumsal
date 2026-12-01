@@ -78,23 +78,63 @@
   }
 
   const stage = document.querySelector("[data-parallax-stage]");
-  if (stage && !reducedMotion && window.matchMedia("(pointer: fine)").matches) {
-    let frame = 0;
-    stage.addEventListener("pointermove", (event) => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const bounds = stage.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-        stage.style.setProperty("--tilt-x", `${(x * 3.8).toFixed(2)}deg`);
-        stage.style.setProperty("--tilt-y", `${(y * -3.2).toFixed(2)}deg`);
+  if (stage && !reducedMotion) {
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    let pointerFrame = 0;
+    let scrollFrame = 0;
+    const clamp01 = (value) => Math.min(1, Math.max(0, value));
+
+    const updateScrollMotion = () => {
+      scrollFrame = 0;
+      const bounds = stage.getBoundingClientRect();
+      const documentTop = bounds.top + window.scrollY;
+      const start = Math.max(0, documentTop - window.innerHeight * 0.58);
+      const end = Math.max(start + 1, documentTop + bounds.height * 0.78);
+      const progress = clamp01((window.scrollY - start) / (end - start));
+      const angle = progress * Math.PI * 2;
+
+      stage.style.setProperty("--scroll-turn", `${(progress * 360).toFixed(2)}deg`);
+      stage.style.setProperty("--rear-orbit-x", `${(Math.sin(angle) * 22).toFixed(2)}px`);
+      stage.style.setProperty("--middle-orbit-x", `${(Math.sin(angle + Math.PI) * 18).toFixed(2)}px`);
+      stage.style.setProperty("--orbit-depth", `${(Math.cos(angle) * 12).toFixed(2)}px`);
+      stage.style.setProperty("--scroll-lift", `${(Math.sin(angle / 2) * -5).toFixed(2)}px`);
+      stage.style.setProperty("--scroll-roll", `${(Math.sin(angle) * 1.5).toFixed(2)}deg`);
+    };
+
+    const requestScrollMotion = () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(updateScrollMotion);
+    };
+
+    updateScrollMotion();
+    window.addEventListener("scroll", requestScrollMotion, { passive: true });
+    window.addEventListener("resize", requestScrollMotion, { passive: true });
+
+    if (finePointer) {
+      stage.addEventListener("pointermove", (event) => {
+        if (pointerFrame) cancelAnimationFrame(pointerFrame);
+        pointerFrame = requestAnimationFrame(() => {
+          const bounds = stage.getBoundingClientRect();
+          const x = clamp01((event.clientX - bounds.left) / bounds.width) - 0.5;
+          const y = clamp01((event.clientY - bounds.top) / bounds.height) - 0.5;
+          stage.style.setProperty("--pointer-turn", `${(x * 360).toFixed(2)}deg`);
+          stage.style.setProperty("--pointer-x", `${(x * 38).toFixed(2)}px`);
+          stage.style.setProperty("--pointer-y", `${(y * -18).toFixed(2)}px`);
+          stage.style.setProperty("--photo-pitch", `${(y * -18).toFixed(2)}deg`);
+          stage.style.setProperty("--tilt-x", `${(x * 3.8).toFixed(2)}deg`);
+          stage.style.setProperty("--tilt-y", `${(y * -3.2).toFixed(2)}deg`);
+        });
       });
-    });
-    stage.addEventListener("pointerleave", () => {
-      if (frame) cancelAnimationFrame(frame);
-      stage.style.setProperty("--tilt-x", "0deg");
-      stage.style.setProperty("--tilt-y", "0deg");
-    });
+      stage.addEventListener("pointerleave", () => {
+        if (pointerFrame) cancelAnimationFrame(pointerFrame);
+        stage.style.setProperty("--pointer-turn", "0deg");
+        stage.style.setProperty("--pointer-x", "0px");
+        stage.style.setProperty("--pointer-y", "0px");
+        stage.style.setProperty("--photo-pitch", "0deg");
+        stage.style.setProperty("--tilt-x", "0deg");
+        stage.style.setProperty("--tilt-y", "0deg");
+      });
+    }
   }
 
   const dialog = document.querySelector("[data-gallery-dialog]");
